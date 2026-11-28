@@ -45,7 +45,7 @@ ip="${1:-}"; shift || usage "missing argument: ip" 1
 # Configuration
 network="debian"
 sshdKeys="$libvirtDir/ssh"
-pool="develop"
+pool="debian"
 
 # Interface
 interface="static"
