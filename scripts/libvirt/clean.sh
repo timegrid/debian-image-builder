@@ -22,16 +22,11 @@ libvirtDir="$libvirtDir"
 network="debian"
 pools=(
     debian
-    develop
 )
-domains=(
-    bullseye-ansible.test
-    bullseye-libvirt.test
-    bookworm-ansible.test
-    bookworm-libvirt.test
-    trixie-ansible.test
-    trixie-libvirt.test
-)
+domains=
+for suite in "${!debianVersions[@]}"; do
+    domains="$domains $suite-libvirt.test $suite-ansible.test"
+done
 
 # Paths
 imageDir="$libvirtDir/image"
