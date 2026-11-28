@@ -2,9 +2,12 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./test_docker.sh
+#% Usage: ./docker.sh SUITE
 #%
-#%   Tests image build for docker, builds/imports the image and runs the container.
+#%   Tests an image build for docker.
+#%
+#% Arguments:
+#%   suite:     debian codename (e.g. 'bookworm')
 
 set -eu
 
@@ -15,9 +18,19 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 dockerDir="$dockerDir"
 
+# Options
+while true; do
+    case "$1" in
+       --) shift; break ;;
+       *)  usage "ERROR: unknown flag '$1'." 1 ;;
+    esac
+done
+
+# Arguments
+suite="${1:-}"; shift || usage "missing argument: suite" 1
+
 # Configuration
-suite="bullseye"
-image="debian:bullseye-slim"
+image="debian:$suite-slim"
 
 
 #------------------------------------------------------------------------------
@@ -36,3 +49,4 @@ fi
 title "Run the docker container"
 info "image" "$image"
 docker run --pull=never --rm -it $image bash
+

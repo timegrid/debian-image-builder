@@ -2,12 +2,20 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./test_libvirt.sh [OPTIONS]
+#% Usage: ./libvirt.sh [OPTIONS] SUITE
 #%
-#%   Tests image build for libvirt, builds and runs a libvirt domain.
+#%   Tests an image build for libvirt.
+#%
+#% Arguments:
+#%   suite:     debian codename (e.g. 'bookworm')
 #%
 #% Options:
 #%   --dhcp  use dhcp instead of static ip
+#%
+#% Properties:
+#%   network    debian 192.168.100.0/24
+#%   ip         192.168.100.<DEBIAN_VERSION>
+#%   domain     <SUITE>-libvirt.test
 
 set -eu
 
@@ -30,12 +38,14 @@ while true; do
     esac
 done
 
+# Arguments
+suite="${1:-}"; shift || usage "missing argument: suite" 1
+
 # Configuration
-suite="trixie"
 network="debian"
-domain="trixie-libvirt.test"
+domain="$suite-libvirt.test"
 sshdKeys="$libvirtDir/ssh"
-ip="192.168.100.103/24"
+ip="192.168.100.$(printf "%02d" "${debianVersions[$suite]}")/24"
 
 # Interface
 interface="static"
@@ -130,3 +140,4 @@ else
     virsh shutdown "$domain"
 fi
 success
+

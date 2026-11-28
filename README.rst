@@ -389,11 +389,11 @@ Add the hosts to ``/etc/hosts``, e.g. for the test scripts
 ::
 
     # debian image builder
-    192.168.100.101		bullseye-libvirt.test
+    192.168.100.11		bullseye-libvirt.test
     192.168.100.111		bullseye-ansible.test
-    192.168.100.102		bookworm-libvirt.test
+    192.168.100.12		bookworm-libvirt.test
     192.168.100.112		bookworm-ansible.test
-    192.168.100.103		trixie-libvirt.test
+    192.168.100.13		trixie-libvirt.test
     192.168.100.113		trixie-ansible.test
 
 Add the ssh key (no passphrase) to your ssh agent

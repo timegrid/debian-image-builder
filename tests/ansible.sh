@@ -2,9 +2,17 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./test_ansible.sh [OPTIONS]
+#% Usage: ./ansible.sh [OPTIONS] SUITE
 #%
-#%   Tests ansible provisioning for libvirt VMs.
+#%   Tests the ansible provisioning for a libvirt VM.
+#%
+#% Arguments:
+#%   suite:     debian codename (e.g. 'bookworm')
+#%
+#% Properties:
+#%   network    debian 192.168.100.0/24
+#%   ip         192.168.100.(100+<DEBIAN_VERSION>)
+#%   domain     <SUITE>-ansible.test
 
 set -eu
 
@@ -15,10 +23,20 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 projectDir="$projectDir"
 
+# Options
+while true; do
+    case "$1" in
+       --) shift; break ;;
+       *)  usage "ERROR: unknown flag '$1'." 1 ;;
+    esac
+done
+
+# Arguments
+suite="${1:-}"; shift || usage "missing argument: suite" 1
+
 # Configuration
-domain=trixie-ansible.test
-suite=trixie
-ip="192.168.100.113/24"
+domain="$suite-ansible.test"
+ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
 
 
 #------------------------------------------------------------------------------
@@ -47,3 +65,4 @@ else
     virsh shutdown "$domain"
 fi
 success
+
