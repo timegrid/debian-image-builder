@@ -2,17 +2,17 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./ansible.sh [OPTIONS] SUITE
+#% Usage: ./ansible.sh SUITE
 #%
 #%   Tests the ansible provisioning for a libvirt VM.
 #%
 #% Arguments:
-#%   suite:     debian codename (e.g. 'bookworm')
+#%   suite          debian codename (e.g. 'bookworm')
 #%
 #% Properties:
-#%   network    debian 192.168.100.0/24
-#%   ip         192.168.100.(100+<DEBIAN_VERSION>)
-#%   domain     <SUITE>-ansible.test
+#%   network        debian 192.168.100.0/24
+#%   ip             192.168.100.(100+<DEBIAN_VERSION>)
+#%   domain         <SUITE>-ansible.test
 
 set -eu
 

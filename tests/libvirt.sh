@@ -7,10 +7,10 @@
 #%   Tests an image build for libvirt.
 #%
 #% Arguments:
-#%   suite:     debian codename (e.g. 'bookworm')
+#%   suite      debian codename (e.g. 'bookworm')
 #%
 #% Options:
-#%   --dhcp  use dhcp instead of static ip
+#%   --dhcp     use dhcp instead of static ip
 #%
 #% Properties:
 #%   network    debian 192.168.100.0/24
