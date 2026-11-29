@@ -267,7 +267,8 @@ usage() {
 
 # Output
 title() {
-    local content="$1" path="$(readlink -vf "$0" | rev | cut -d'/' -f-2 | rev)"
+    local path="$0" content="$1"
+    path="${scriptDir#$projectDir/}/$(basename $path)"
     echo
     line
     echo -ne "${color[bold]-}${color[title]-}>${color[reset]-} "
