@@ -7,14 +7,15 @@
 #%   Creates/Prepares a disk image with one partition from a debian rootfs.
 #%
 #% Arguments:
-#%   rootfs:               path to the rootfs (folder/tar/tar.xz)
-#%   name:                 name of the image
+#%   rootfs                path to the rootfs (folder/tar/tar.xz)
+#%   name                  name of the image
 #%
 #% Options:
 #%   -f, --format=FORMAT   format of the disk file (default: 'qcow2')
 #%   -s, --size=SIZE       size of the disk (default: '5G')
-#%   -l, --lvmPath=PATH    path to lv, names vg/lv (default: '/dev/vg/root'),
+#%   -l, --lv-path=PATH    path to lv, names vg/lv (default: '/dev/vg/root'),
 #%                           no path means no lvm
+#%   -S, --lv-size=LVSIZE  size of the root lv in percent (default: 100)
 #%   -t, --type=TYPE       type of the filesystem (default: 'ext4')
 #%       --image-dir=PATH  path for created disks (default: './image')
 #%
@@ -26,8 +27,8 @@ set -eu
 # Project
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
-       --short "f:s:l:t:" \
-       --long  "format:,size:,lvm-path:,type:,image-dir:" \
+       --short "f:s:l:S:t:" \
+       --long  "format:,size:,lv-path:,lv-size:,type:,image-dir:" \
        --root \
        -- "$@"
 projectUser="$projectUser"
@@ -36,15 +37,17 @@ libvirtDir="$libvirtDir"
 
 # Options
 format=qcow2
-size=5G
-lvmPath=/dev/vg/root
+size=10G
+lvPath=/dev/vg/root
+lvSize=100
 type=ext4
 imageDir="$libvirtDir/image"
 while true; do
     case "$1" in
        -f | --format)    format="$2"   ; shift 2 ;;
        -s | --size)      size="$2"     ; shift 2 ;;
-       -l | --lvm-path)  lvmPath="$2"  ; shift 2 ;;
+       -l | --lv-path)   lvPath="$2"   ; shift 2 ;;
+       -S | --lv-size)   lvSize="$2"   ; shift 2 ;;
        -t | --type)      type="$2"     ; shift 2 ;;
             --image-dir) imageDir="$2" ; shift 2 ;;
 
@@ -60,10 +63,10 @@ rootfs="$(readlink -vf "$rootfs")"
 name="${1:-}"; shift || usage "missing argument: name" 1
 
 # Paths
-lvmLv="$(basename "$lvmPath")"
-lvmVg="$(basename "$(dirname "$lvmPath")")"
-rootPartition="${lvmPath:-/dev/sda1}"
-image="$imageDir/$name.${lvmPath:+lvm.}$type.$format"
+lvmLv="$(basename "$lvPath")"
+lvmVg="$(basename "$(dirname "$lvPath")")"
+rootPartition="${lvPath:-/dev/sda1}"
+image="$imageDir/$name.${lvPath:+lvm.}$type.$format"
 mkdir -p "$imageDir"
 chown "$projectUser:$projectGroup" "$imageDir"
 
@@ -138,26 +141,26 @@ else
             && mkfsFeatures+=( ^metadata_csum_seed )
         mkfsFeatures="features:$(join_by , "${mkfsFeatures[@]}")"
     fi
-    if [ "$lvmPath" ]; then
-        guestfish                                 \
-          disk_create "$image" "$format" "$size"  \
-        : add "$image"                            \
-        : run                                     \
-        : part-disk /dev/sda mbr                  \
-        : pvcreate /dev/sda1                      \
-        : vgcreate "$lvmVg" /dev/sda1             \
-        : lvcreate-free "$lvmLv" "$lvmVg" 100     \
-        : mkfs "$type" "$lvmPath" $mkfsFeatures   \
-        : mount "$lvmPath" /                      \
+    if [ "$lvPath" ]; then
+        guestfish                                   \
+          disk_create "$image" "$format" "$size"    \
+        : add "$image"                              \
+        : run                                       \
+        : part-disk /dev/sda mbr                    \
+        : pvcreate /dev/sda1                        \
+        : vgcreate "$lvmVg" /dev/sda1               \
+        : lvcreate-free "$lvmLv" "$lvmVg" "$lvSize" \
+        : mkfs "$type" "$lvPath" $mkfsFeatures      \
+        : mount "$lvPath" /                         \
         : tar-in "$rootfs" / xattrs:true
     else
-        guestfish                                 \
-          disk_create "$image" "$format" "$size"  \
-        : add "$image"                            \
-        : run                                     \
-        : part-disk /dev/sda mbr                  \
-        : mkfs "$type" /dev/sda1 $mkfsFeatures    \
-        : mount /dev/sda1 /                       \
+        guestfish                                   \
+          disk_create "$image" "$format" "$size"    \
+        : add "$image"                              \
+        : run                                       \
+        : part-disk /dev/sda mbr                    \
+        : mkfs "$type" /dev/sda1 $mkfsFeatures      \
+        : mount /dev/sda1 /                         \
         : tar-in "$rootfs" / xattrs:true
     fi
     if [ -f "$image" ]; then

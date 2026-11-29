@@ -51,8 +51,9 @@
 #%   -i, --image-name=NAME         name of the image (default: suite)
 #%       --image-format=FORMAT     format of the disk file (default: 'qcow2')
 #%       --image-size=SIZE         size of the disk (default: '5G')
-#%       --image-lvm-path=PATH     path to lv, names vg/lv (default: '/dev/vg/root'),
+#%       --image-lv-path=PATH      path to lv, names vg/lv (default: '/dev/vg/root'),
 #%                                   no path means no lvm
+#%       --image-lv-size=LVSIZE    size of the root lv (default: SIZE)
 #%       --image-type=TYPE         type of the filesystem (default: 'ext4')
 #%       --image-dir=PATH          path for created disks (default: './image')
 #%
@@ -89,7 +90,8 @@ long=(
     image-name:
     image-format:
     image-size:
-    image-lvm-path:
+    image-lv-path:
+    image-lv-size:
     image-type:
     image-dir:
     volume-name:
@@ -138,7 +140,8 @@ poolDir="$libvirtDir/pool"
 imageName=
 imageFormat=qcow2
 imageSize=5G
-imageLvmPath=/dev/vg/root
+imageLvPath=/dev/vg/root
+imageLvSize=100
 imageType=ext4
 imageDir="$libvirtDir/image"
 
@@ -179,7 +182,8 @@ while true; do
        -i | --image-name)         imageName="$2"        ; shift 2 ;;
             --image-format)       imageFormat="$2"      ; shift 2 ;;
             --image-size)         imageSize="$2"        ; shift 2 ;;
-            --image-lvm-path)     imageLvmPath="$2"     ; shift 2 ;;
+            --image-lv-path)      imageLvPath="$2"      ; shift 2 ;;
+            --image-lv-size)      imageLvSize="$2"      ; shift 2 ;;
             --image-type)         imageType="$2"        ; shift 2 ;;
             --image-dir)          imageDir="$2"         ; shift 2 ;;
 
@@ -197,14 +201,14 @@ suite="${1:-}"; shift || usage "missing argument: suite" 1
 # Defaults
 domainName="${domainName:-"$suite"}"
 imageName="${imageName:-"$domainName"}"
-volumeName="${volumeName:-"$domainName.${imageLvmPath:+lvm.}$imageType.$imageFormat"}"
+volumeName="${volumeName:-"$domainName.${imageLvPath:+lvm.}$imageType.$imageFormat"}"
 networkIp4Net="${networkIp4Net:-"$domainIp4"}"
 networkIp6Net="${networkIp6Net:-"$domainIp6"}"
 
 # Paths
 serial="$(date --date "$debianTimestamp" +%Y%m%d)"
 rootfs="$debuerreotypeDir/builds/libvirt/$serial/$debianArch/$suite/slim/rootfs.tar.xz"
-image="$imageDir/$imageName.${imageLvmPath:+lvm.}$imageType.$imageFormat"
+image="$imageDir/$imageName.${imageLvPath:+lvm.}$imageType.$imageFormat"
 
 
 #------------------------------------------------------------------------------
@@ -252,7 +256,8 @@ poolArgs=(
 imageArgs=(
     --format    "$imageFormat"
     --size      "$imageSize"
-    --lvm-path  "$imageLvmPath"
+    --lv-path   "$imageLvPath"
+    --lv-size   "$imageLvSize"
     --type      "$imageType"
     --image-dir "$imageDir"
 )
