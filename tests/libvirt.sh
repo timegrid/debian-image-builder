@@ -45,7 +45,7 @@ suite="${1:-}"; shift || usage "missing argument: suite" 1
 network="debian"
 domain="$suite-libvirt.test"
 sshdKeys="$libvirtDir/ssh"
-ip="192.168.100.$(printf "%02d" "${debianVersions[$suite]}")/24"
+ip="192.168.100.${debianVersions[$suite]}/24"
 
 # Interface
 interface="static"
