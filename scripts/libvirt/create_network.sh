@@ -14,7 +14,8 @@
 #%   -m, --mac=MAC       mac of the interface (default: random)
 #%   -n, --ip4-net=IP    ip4 network (default: '192.168.100.0/24')
 #%   -N, --ip6-net=IP    ip6 network (default: 'fd00:d1b::/64')
-#%       --xml-dir=PATH  directory of the xml configuration (default: './xml')
+#%       --xml-dir=PATH  directory of the xml configuration
+#%                         (default: './data/libvirt/xml')
 #%
 #%   -h, --help          display this help
 #%       --colorless     omit colors
@@ -30,7 +31,7 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 projectUser="$projectUser"
 projectGroup="$projectGroup"
-libvirtDir="$libvirtDir"
+libvirtDataDir="$libvirtDataDir"
 
 # Options
 uuid="$(uuidgen)"
@@ -38,7 +39,7 @@ mac="$(od -An -N6 -tx1 /dev/urandom \
     | sed -e 's/^  *//' -e 's/  */:/g' -e 's/:$//' -e 's/^\(.\)[13579bdf]/\10/')"
 ip4Net="192.168.100.0/24"
 ip6Net="fd00:d1b::/64"
-xmlDir="$scriptDir/xml"
+xmlDir="$libvirtDataDir/xml"
 while true; do
     case "$1" in
        -u | --uuid)    uuid="$2"   ; shift 2 ;;

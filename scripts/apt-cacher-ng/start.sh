@@ -20,8 +20,8 @@
 #%   -u, --uid=UID         uid of apt-cacher-ng user
 #%   -g, --gid=GID         gid of apt-cacher-ng group
 #%
-#%       --cache-dir=PATH  cache directory, default: './cache'
-#%       --log-dir=PATH    log directory, default: './log'
+#%       --cache-dir=PATH  cache directory, default: './data/apt-cacher-ng/cache'
+#%       --log-dir=PATH    log directory, default: './data/apt-cache-ng/log'
 #%
 #%   -h, --help              display this help
 #%       --colorless         omit colors
@@ -36,14 +36,15 @@ source "$scriptDir/.project.sh" \
                 cache-dir:,log-dir:" \
        -- "$@"
 aptcacherngDir="$aptcacherngDir"
+aptcacherngDataDir="$aptcacherngDataDir"
 
 # Options
 host=0.0.0.0
 port=3142
 uid=${projectUser:-1000}
 gid=${projectGroup:-1000}
-cacheDir="$aptcacherngDir/cache"
-logDir="$aptcacherngDir/log"
+cacheDir="$aptcacherngDataDir/cache"
+logDir="$aptcacherngDataDir/log"
 while true; do
     case "$1" in
        -H | --host)       host="$2"      ; shift 2 ;;

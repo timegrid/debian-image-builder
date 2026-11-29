@@ -13,7 +13,7 @@
 #%   -t, --timestamp=TS    timestamp of the debian snapshot
 #%                           (default: 2023-04-26T00:00:00Z)
 #%
-#%       --build-dir=PATH  build directory (default: './builds')
+#%       --build-dir=PATH  build directory (default: './data/debuerreotype/builds')
 #%                           note: build dir is mounted into debuerreotype container
 #%
 #%   -h, --help            display this help
@@ -27,13 +27,17 @@ source "$scriptDir/.project.sh" \
        --root --short "a:t:" --long  "arch:,timestamp:,build-dir:" -- "$@"
 projectUser="$projectUser"
 projectGroup="$projectGroup"
+debootstrapDir="$debootstrapDir"
+debootstrapDataDir="$debootstrapDataDir"
 debuerreotypeDir="$debuerreotypeDir"
+debuerreotypeDataDir="$debuerreotypeDataDir"
 aptcacherngDir="$aptcacherngDir"
+aptcacherngDataDir="$aptcacherngDataDir"
 debianArch="$debianArch"
 debianTimestamp="$debianTimestamp"
 
 # Options
-buildDir="$debuerreotypeDir/builds"
+buildDir="$debuerreotypeDataDir/builds"
 while true; do
     case "$1" in
        -a | --arch)      debianArch="$2"      ; shift 2 ;;
@@ -51,7 +55,7 @@ baseSuite="$(grep -Po "(?<=:)(.*?)(?=-)" <<< "$baseImage")"
 image="$("$debuerreotypeDir/upstream/.docker-image.sh")"
 
 # Paths
-debootstrapRootfs="$debootstrapDir/builds/$baseSuite/rootfs"
+debootstrapRootfs="$debootstrapDataDir/builds/$baseSuite/rootfs"
 serial="$(date --date "$debianTimestamp" +%Y%m%d)"
 rootfs="$buildDir/docker/$serial/$debianArch/$baseSuite/slim/rootfs.tar.xz"
 mkdir -p "$buildDir"
@@ -104,7 +108,6 @@ success
 #------------------------------------------------------------------------------
 
 "$aptcacherngDir/start.sh"
-trap "$aptcacherngDir/stop.sh" EXIT
 export http_proxy="http://$(docker exec apt-cacher-ng sh -c "hostname --ip-address"):3142"
 
 

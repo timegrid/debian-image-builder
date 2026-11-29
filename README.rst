@@ -224,12 +224,11 @@ Other considerations:
 
 **Todo:**
 
+- Replace sipcalc (AUR package)
+- Prefix docker image name: ``dib-debian:SUITE-slim``
 - Add swap partition to libvirt storages
 - Add lvg pool capability
-- Add libvirt pool name as subfolder in ``./scripts/libvirt/image/NAME``
-  (or omit the whole intermediate image step)
 - Build and clone libvirt VM templates
-- Better handling of different libvirt networks
 - Bootstrap a builder VM and try to replace/trigger bash scripts with an ansible role
 - Try to use debuerreotype scripts without docker environment and ``examples/debian.sh``
   (better parametrization, omit unneccessary builds)
@@ -243,98 +242,109 @@ Files
 ::
 
     .
-    ├── docs/                              - rendered documentation
-    │   ├── build.sh                       - script to render README.rst as HTML
-    │   ├── styles.css                     - stylesheet for documentation
-    │   └── README.html                    - rendered README.rst
+    ├── docs/                                - rendered documentation
+    │   ├── build.sh                         - script to render README.rst as HTML
+    │   ├── styles.css                       - stylesheet for documentation
+    │   └── README.html                      - rendered README.rst
     │
-    ├── tests/                             - test scripts
-    │   ├── SUITE-docker.sh                - docker test (build/import/run)
-    │   ├── SUITE-libvirt.sh               - libvirt test (build/connect)
-    │   └── SUITE-ansible.sh               - ansible test (build/provision/connect)
+    ├── tests/                               - test scripts
+    │   ├── docker.sh                        - docker test (build/import/run)
+    │   ├── libvirt.sh                       - libvirt test (build/connect)
+    │   └── ansible.sh                       - ansible test (build/provision/connect)
     │
-    ├── scripts/                           - script collection
-    │   ├── apt-cacher-ng/                 - apt cacher ng scripts
-    │   │   ├── cache/                     - cache folder mounted in the container
-    │   │   ├── log/                       - log folder mounted in the container
+    ├── scripts/                             - script collection
+    │   ├── apt-cacher-ng/                   - apt cacher ng scripts
+    │   │   ├── Dockerfile                   - Dockerfile for apt-cacher-ng service
+    │   │   ├── entrypoint.sh                - docker entrypoint
     │   │   │
-    │   │   ├── Dockerfile                 - Dockerfile for apt-cacher-ng service
-    │   │   ├── entrypoint.sh              - docker entrypoint
-    │   │   │
-    │   │   ├── build.sh                   - build image
-    │   │   ├── start.sh                   - start service
-    │   │   ├── stop.sh                    - stop service
-    │   │   └── clean.sh                   - clean artifacts
+    │   │   ├── build.sh                     - build image
+    │   │   ├── start.sh                     - start service
+    │   │   ├── stop.sh                      - stop service
+    │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   ├── debootstrap/                   - debootstrap scripts
-    │   │   ├── upstream/                  - debootstrap subrepo (upstream)
-    │   │   ├── cache/                     - cache folder mounted in the chroot
-    │   │   ├── keyrings/                  - downloaded keyrings
-    │   │   │   ├── *.json                 - responses from package api
-    │   │   │   ├── *.sha512               - checksums for keyring packages
-    │   │   │   ├── *.gpg                  - sign keys for dsc files
-    │   │   │   └── *.dsc                  - signed keyring package descriptions
+    │   ├── debootstrap/                     - debootstrap scripts
+    │   │   ├── upstream/                    - debootstrap subrepo (upstream)
+    │   │   ├── keyrings/                    - downloaded keyrings
+    │   │   │   ├── *.sha512                 - checksums for keyring packages
+    │   │   │   ├── *.gpg                    - sign keys for dsc files
+    │   │   │   └── *.dsc                    - signed keyring package descriptions
     │   │   │
-    │   │   ├── builds/SUITE/rootfs        - generated rootfs
-    │   │   │
-    │   │   ├── build.sh                   - build debootstrap rootfs
-    │   │   └── clean.sh                   - clean artifacts
+    │   │   ├── build.sh                     - build debootstrap rootfs
+    │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   ├── debuerreotype/                 - debuerrotype scripts
-    │   │   ├── upstream/                  - debuerreotype subrepo (upstream)
-    │   │   ├── patches/                   - patches for debuerreotype scripts
+    │   ├── debuerreotype/                   - debuerrotype scripts
+    │   │   ├── upstream/                    - debuerreotype subrepo (upstream)
+    │   │   ├── patches/                     - patches for debuerreotype scripts
     │   │   │
-    │   │   ├── builds/
-    │   │   │   ├── BACKEND/SERIAL/ARCH/SUITE/
-    │   │   │   │   ├── slim/rootfs.tar.gz - slim version of rootfs
-    │   │   │   │   └── rootfs.tar.gz      - rootfs
-    │   │   │   └── build.sha256.log       - log of reproducible build shasums
-    │   │   │
-    │   │   ├── bootstrap.sh               - bootstrap a debuerrotype docker image
-    │   │   ├── build.sh                   - build debian rootfs
-    │   │   └── clean.sh                   - clean artifacts
+    │   │   ├── bootstrap.sh                 - bootstrap a debuerrotype docker image
+    │   │   ├── build.sh                     - build debian rootfs
+    │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   ├── docker/                        - docker scripts
-    │   │   ├── build.sh                   - build debian docker image
-    │   │   └── clean.sh                   - clean artifacts
+    │   ├── docker/                          - docker scripts
+    │   │   ├── build.sh                     - build debian docker image
+    │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   ├── libvirt/                       - libvirt scripts
-    │   │   ├── image/                     - image directory
-    │   │   ├── interface/                 - files for interface configuration
-    │   │   │   ├── dhcp                   - dhcp configuration
-    │   │   │   └── static                 - static ip configuration
-    │   │   ├── pool/NAME/                 - pool directory
-    │   │   ├── ssh/                       - ssh files
-    │   │   │   ├── libvirtlocal(.pub)     - ssh client test key
-    │   │   │   └── ssh_host_*_key(.pub)   - ssh server test keys
-    │   │   ├── xml/                       - generated xml definitions
+    │   ├── libvirt/                         - libvirt scripts
+    │   │   ├── ssh/                         - ssh files
+    │   │   │   ├── libvirtlocal(.pub)       - ssh client test key
+    │   │   │   └── ssh_host_*_key(.pub)     - ssh server test keys
     │   │   │
-    │   │   ├── create_domain.sh           - create domain
-    │   │   ├── create_image.sh            - create image
-    │   │   ├── create_network.sh          - create network
-    │   │   ├── create_pool.sh             - create pool
-    │   │   ├── create_volume.sh           - create volume
+    │   │   ├── create_network.sh            - create network
+    │   │   ├── create_pool.sh               - create pool
+    │   │   ├── create_image.sh              - create image
+    │   │   ├── create_volume.sh             - create volume
+    │   │   ├── create_domain.sh             - create domain
     │   │   │
-    │   │   ├── build.sh                   - build libvirt VM
-    │   │   └── clean.sh                   - clean artifacts
+    │   │   ├── build.sh                     - build libvirt VM
+    │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   └── ansible/                       - ansible playbook
-    │       ├── group_vars/                - group variables
-    │       │   └── all.yml                - group variables for all hosts
-    │       ├── roles/                     - roles
-    │       │   ├── system/                - basic debian system provisioning
-    │       │   └── sshd/                  - sshd service configuration
+    │   └── ansible/                         - ansible playbook
+    │       ├── group_vars/                  - group variables
+    │       │   └── all.yml                  - group variables for all hosts
+    │       ├── roles/                       - roles
+    │       │   ├── system/                  - basic debian system provisioning
+    │       │   └── sshd/                    - sshd service configuration
     │       │
-    │       ├── ansible.cfg                - configuration
-    │       └── debian.yml                 - playbook
+    │       ├── ansible.cfg                  - configuration
+    │       ├── debian.yml                   - playbook
+    │       │
+    │       ├── build.sh                     - build ansible VM
+    │       └── clean.sh                     - clean artifacts
     │
-    ├── README.rst                         - this readme
-    ├── LICENCE.txt                        - the license for this repository
+    ├── data/                                - generated data (not git tracked)
+    │   ├── apt-cacher-ng/                   - apt cacher ng data
+    │   │   ├── cache/                       - cache folder mounted in the container
+    │   │   └── log/                         - log folder mounted in the container
+    │   │
+    │   ├── debootstrap/                     - debootstrap data
+    │   │   ├── builds/SUITE/rootfs          - generated rootfs
+    │   │   ├── cache/                       - cache folder mounted in the chroot
+    │   │   └── keyrings/                    - downloaded keyrings
+    │   │
+    │   ├── debuerreotype/                   - debuerrotype data
+    │   │   └── builds/
+    │   │       ├── BACKEND/SERIAL/ARCH/SUITE/
+    │   │       │   ├── slim/rootfs.tar.gz   - slim version of rootfs
+    │   │       │   └── rootfs.tar.gz        - rootfs
+    │   │       ├── debian.sh                - inner debuerreotype script
+    │   │       └── build.sha256.log         - log of reproducible build shasums
+    │   │
+    │   ├── libvirt/                         - libvirt data
+    │   │   ├── image/                       - image directory
+    │   │   ├── pool/NAME/                   - pool directory
+    │   │   └── xml/                         - generated xml definitions
+    │   │
+    │   └── ansible/                         - ansible data
+    │       ├── image/                       - image directory
+    │       ├── pool/NAME/                   - pool directory
+    │       └── xml/                         - generated xml definitions
     │
-    ├── .project.sh                        - base script sourced by all other scripts
+    ├── README.rst                           - this readme
+    ├── LICENCE.txt                          - the license for this repository
     │
-    ├── build.sh                           - main build script (libvirt + ansible)
-    └── clean.sh                           - clean artifacts
+    ├── .project.sh                          - base script sourced by all scripts
+    │
+    └── clean.sh                             - clean all artifacts
 
 
 Installation
@@ -370,14 +380,16 @@ Install requirements
 - Archlinux
   ::
 
+      # Archlinux
       sudo pacman -S \
           debootstap jetring gnupg \
           docker \
           libvirt qemu-base iptables-nft dnsmasq dmidecode openbsd-netcat \
           libguestfs guestfs-tools \
           virt-manager virt-viewer \
-          sipcalc \
           ansible
+      # AUR
+      yay -S sipcalc
 
 Checkout this repo and subrepos
 ::
@@ -402,10 +414,10 @@ Add the ssh key (no passphrase) to your ssh agent
     cp ./libvirt/ssh/libvirtlocal* ~/.ssh/
     ssh-add ~/.ssh/libvirtlocal
 
-Optionally add this section to your ``~/.ssh/config`` for convenience
+Optionally add this section to your root/user ``~/.ssh/config`` for convenience
 ::
 
-    Host 192.168.100.* *-libvirt.test *-ansible.test *-builder.test
+    Host 192.168.100.* *-libvirt.test *-ansible.test
         User root
         IdentityFile <PATH_TO>/debian-image-builder/scripts/libvirt/ssh/libvirtlocal
         IdentitiesOnly yes
@@ -458,8 +470,9 @@ If you use a firewall, adjust the rules for the vm network, e.g. nftables
         # log
     }
 
-*Note: Docker might need to be configured to use the currently experimental native
-``nftables`` firewall backend*, see e.g. `here`__
+.. ATTENTION::
+   Docker might need to be configured to use the currently experimental native
+   ``nftables`` firewall backend*, see e.g. `here`__.
 
 __ https://kofler.info/docker-mit-nft-ausprobiert/
 
@@ -479,7 +492,7 @@ docker
 Build and run a trixie docker image ``debian:trixie-slim`` via test script
 ::
 
-    ./tests/trixie-docker.sh
+    ./tests/docker.sh trixie
 
 Build and run a custom trixie docker image ``my-trixie``
 ::
@@ -490,14 +503,15 @@ Build and run a custom trixie docker image ``my-trixie``
 libvirt
 '''''''
 
-*Note: By default a libvirt network "debian" in range 192.168.100.0/24
-and interface "virt-debian" are created.*
+.. NOTE::
+   By default a libvirt network "dib" in range 192.168.100.0/24
+   and interface "virt-dib" are created.
 
 Build and run a minimal trixie libvirt VM ``trixie-libvirt.test``
-on ``192.168.100.102`` via test script
+on ``192.168.100.012`` via test script
 ::
 
-    ./tests/trixie-libvirt.sh
+    ./tests/libvirt.sh trixie
 
 Build and run a custom minimal trixie libvirt VM ``my-trixie-libvirt.test`` on dhcp:
 
@@ -509,7 +523,7 @@ Build and run a custom minimal trixie libvirt VM ``my-trixie-libvirt.test`` on d
 2. Fetch the IP of the VM
    ::
 
-        virsh net-dhcp-leases debian
+        virsh net-dhcp-leases dib
 
 3. Connect to the VM
    ::
@@ -521,20 +535,21 @@ Build and run a custom minimal trixie libvirt VM ``my-trixie-libvirt.test`` on d
 
         virsh destroy my-trixie-libvirt.test
         virsh undefine my-trixie-libvirt.test
-        rm ./scripts/libvirt/image/my-trixie-libvirt.test.lvm.ext4.qcow2
-        rm ./scripts/libvirt/pool/develop/my-trixie-libvirt.test.lvm.ext4.qcow2
+        rm ./data/libvirt/image/my-trixie-libvirt.test.lvm.ext4.qcow2
+        rm ./data/libvirt/pool/dib-libvirt/my-trixie-libvirt.test.lvm.ext4.qcow2
 
 ansible
 '''''''
 
-*Note: By default a libvirt network "debian" in range 192.168.100.0/24
-and interface "virt-debian" are created.*
+.. NOTE::
+   Note: By default a libvirt network "dib" in range 192.168.100.0/24
+   and interface "virt-dib" are created.
 
 Build and run an ansible provisioned trixie libvirt VM ``trixie-ansible.test``
 on ``192.168.100.112`` via test script
 ::
 
-    ./examples/trixie-ansible.sh
+    ./tests/ansible.sh trixie
 
 Build and run a custom ansible provisioned trixie libvirt VM ``my-trixie-ansible.test``
 on ``192.168.100.50``:
@@ -548,7 +563,7 @@ on ``192.168.100.50``:
 2. Run the build script
    ::
 
-        ./build.sh --suite trixie my-trixie-ansible.test 192.168.100.50
+        ./scripts/ansible/build.sh --suite trixie my-trixie-ansible.test 192.168.100.50
 
 3. Connect to the VM
    ::
@@ -561,8 +576,8 @@ on ``192.168.100.50``:
 
         virsh destroy my-trixie-ansible.test
         virsh undefine my-trixie-ansible.test
-        rm ./scripts/libvirt/image/my-trixie-ansible.test.lvm.ext4.qcow2
-        rm ./scripts/libvirt/pool/develop/my-trixie-ansible.test.lvm.ext4.qcow2
+        rm ./data/ansible/image/my-trixie-ansible.test.lvm.ext4.qcow2
+        rm ./data/ansible/pool/develop/my-trixie-ansible.test.lvm.ext4.qcow2
 
 Manually run the ansible playbook
 ::
@@ -593,6 +608,8 @@ Clean artifacts (custom domains need to be undefined manually)
     # all (calls all scripts below)
     ./clean.sh
 
+    # ansible
+    ./scripts/ansible/clean.sh
     # libvirt
     ./scripts/libvirt/clean.sh
     # docker
@@ -601,7 +618,14 @@ Clean artifacts (custom domains need to be undefined manually)
     ./scripts/debuerreotype/clean.sh
     # debootstrap
     ./scripts/debootstrap/clean.sh
+    # apt-cacher-ng
+    ./scripts/apt-cacher-ng/clean.sh
 
+.. NOTE::
+   Some data is intentionally not cleaned up by the ``clean.sh`` scripts:
+
+   - Cache folders for ``apt-cacher-ng`` and ``debootstrap``
+   - Build log for ``debuerreotype``
 
 Scripts
 -------
@@ -614,28 +638,33 @@ Update
 
 To update this repo (e.g. after new suite 'trixie' was released):
 
-1. Adjust variables and usage in ``.project.sh``::
+.. NOTE::
+   ``$REPO`` is to be replaced by the path to this repository.
+
+1. Run clean script::
+
+    cd $REPO
+    ./clean.sh
+
+2. Adjust variables and usage in ``.project.sh``::
 
     # change to current date
-    debianTimestamp="${DEBIAN_TIMESTAMP:-2026-10-03T00:00:00Z}"
-
-    # change to current stable suite
-    debianDefault="trixie"
+    debianTimestamp="${DEBIAN_TIMESTAMP:-2026-11-29T00:00:00Z}"
 
     # add new suite/version
     declare -A debianVersions=(
-        [...]
+        # [...]
         [trixie]=13
     )
 
-2. Update ``debootstrap``
+3. Update ``debootstrap``
 
    1. Update keyring and pin files (``.dsc``, ``.sha512``, ``.gpg``)
 
       1. Change into the keyring dir
          ::
 
-          cd scripts/debootstrap/keyrings
+          cd $REPO/scripts/debootstrap/keyrings
 
       2. Check keyring version for new suite
          ::
@@ -702,6 +731,8 @@ To update this repo (e.g. after new suite 'trixie' was released):
 
           git add *.dsc *.sha512 *.gpg
 
+      9. Remove temporary files/folders
+
    2. Update ``debootstrap`` upstream
 
       1. Check `upstream repo`__:
@@ -714,7 +745,7 @@ To update this repo (e.g. after new suite 'trixie' was released):
       2. Change into ``debootstrap`` upstream dir
          ::
 
-          cd scripts/debootstrap/upstream
+          cd $REPO/scripts/debootstrap/upstream
 
       3. Verify newest tag signature
          ::
@@ -735,23 +766,14 @@ To update this repo (e.g. after new suite 'trixie' was released):
 
           git checkout $tag
 
-   3. Build the ``debootstrap`` rootfs
+   3. Build the ``debootstrap`` rootfs for old and new suite::
 
-      1. Change into debootstrap dir
-         ::
-
-          cd scripts/debootstrap
-
-      2. Build old and new suite
-         ::
-
-          rm -rf build/bookworm
-          sudo ./build.sh bookworm
-          sudo ./build.sh trixie
+      ./scripts/debootstrap/build.sh bookworm
+      ./scripts/debootstrap/build.sh trixie
 
    4. Commit the changes
 
-3. Update ``debuerrotype``
+4. Update ``debuerrotype``
 
    1. Update ``debuerreotype`` upstream
 
@@ -770,88 +792,50 @@ To update this repo (e.g. after new suite 'trixie' was released):
           git pull
           git checkout $tag
 
-   2. Run clean scripts (apt-cacher-ng, debuerreotype)
-      ::
-
-       ./scripts/apt-cacher-ng/clean.sh
-       ./scripts/debuerreotype/clean.sh
-
-   3. Bootstrap the docker image
+   2. Bootstrap the docker image
       ::
 
        ./scripts/debuerreotype/bootstrap.sh
 
-   4. Build old and new docker image
+   3. Build old and new docker image
       ::
 
        ./scripts/debuerreotype/build.sh bookworm
        ./scripts/debuerreotype/build.sh trixie
 
-   5. Commit the changes
-
-4. Add new ``tests``
-
-   1. Copy and adjust test scripts
-      ::
-
-       cd tests
-       cp bookworm-docker.sh trixie-docker.sh
-           # suite="trixie"
-           # image="debian:trixie-slim"
-       cp bookworm-libvirt.sh trixie-libvirt.sh
-           # suite=trixie
-           # domain=trixie-ansible.test
-           # ip="192.168.100.103/24"
-       cp bookworm-ansible.sh trixie-ansible.sh
-           # domain=trixie-ansible.test
-           # suite=trixie
-           # ip="192.168.100.113/24"
-
-   2. Add test domains in ``scripts/libvirt/clean.sh``
-      ::
-
-       domains=(
-           [...]
-           trixie-ansible.test
-           trixie-libvirt.test
-       )
+   4. Commit the changes
 
 5. Test ``docker``
 
-   1. Run old and new test script
+   1. Run docker test script for old and new suite
       ::
 
-       sudo ./tests/bookworm-docker.sh
-       sudo ./tests/trixie-docker.sh
+       ./tests/docker.sh bookworm
+       ./tests/docker.sh trixie
 
    2. Add fixes if neccessary and commit the changes
 
 6. Test ``libvirt``
 
-   1. Run clean script
+   1. Run libvirt test script for old and new suite
       ::
 
-       sudo ./scripts/libvirt/clean.sh
-
-   2. Run old and new test script
-      ::
-
-       sudo ./tests/bookworm-libvirt.sh
-       sudo ./tests/trixie-libvirt.sh
-
-   3. Add fixes if neccessary and commit the changes
-
-7. Test ``ansible``
-
-   1. Run old and new test script
-      ::
-
-       sudo ./tests/bookworm-ansible.sh
-       sudo ./tests/trixie-ansible.sh
+       ./tests/libvirt.sh bookworm
+       ./tests/libvirt.sh trixie
 
    2. Add fixes if neccessary and commit the changes
 
-8. Update examples in ``README.rst``
+7. Test ``ansible``
+
+   1. Run ansible test script for old and new suite
+      ::
+
+       ./tests/ansible.sh bookworm
+       ./tests/ansible.sh trixie
+
+   2. Add fixes if neccessary and commit the changes
+
+8. Update examples in ``README.rst`` and commit the changes
 
 
 License
@@ -860,7 +844,7 @@ License
 ::
 
     debian-image-builder -- Build/Provision debian images for docker/libvirt
-    Copyright (C) 2023 Alexander Blum <workispleasure@pleasureiswork.net>
+    Copyright (C) 2023-2026 Alexander Blum <workispleasure@pleasureiswork.net>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by

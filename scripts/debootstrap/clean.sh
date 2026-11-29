@@ -16,7 +16,7 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --confirm -- "$@"
-debootstrapDir="$debootstrapDir"
+debootstrapDataDir="$debootstrapDataDir"
 
 
 #------------------------------------------------------------------------------
@@ -24,7 +24,7 @@ debootstrapDir="$debootstrapDir"
 #------------------------------------------------------------------------------
 
 title "Remove debootstrap builds"
-rm -rf "$debootstrapDir"/builds
+rm -rf "$debootstrapDataDir/builds"
 success
 
 #------------------------------------------------------------------------------
@@ -32,7 +32,5 @@ success
 #------------------------------------------------------------------------------
 
 title "Remove debootstrap keyrings"
-rm -rf "$debootstrapDir"/keyrings/debian*keyring
-rm -f "$debootstrapDir"/keyrings/*.tar.gz
-rm -f "$debootstrapDir"/keyrings/*.json
+rm -rf "$debootstrapDataDir/keyrings"
 success

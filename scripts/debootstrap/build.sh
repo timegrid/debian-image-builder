@@ -20,9 +20,9 @@
 #%   -i, --include=CSV       packaged to include
 #%   -e, --exclude=CSV       packaged to exclude
 #%
-#%       --build-dir=PATH    build directory, default: './builds'
-#%       --cache-dir=PATH    cache directory, default: './cache'
-#%       --keyring-dir=PATH  keyring directory, default: './keyrings'
+#%       --build-dir=PATH    build directory, default: './data/debootstrap/builds'
+#%       --cache-dir=PATH    cache directory, default: './data/debootstrap/cache'
+#%       --keyring-dir=PATH  keyring directory, default: './data/debootstrap/keyrings'
 #%
 #%   -h, --help              display this help
 #%       --colorless         omit colors
@@ -41,6 +41,7 @@ source "$scriptDir/.project.sh" \
 projectUser="$projectUser"
 projectGroup="$projectGroup"
 debootstrapDir="$debootstrapDir"
+debootstrapDataDir="$debootstrapDataDir"
 debianArch="$debianArch"
 
 # Options
@@ -49,9 +50,9 @@ checksum=
 keyring=
 include=
 exclude=
-buildDir="$debootstrapDir/builds"
-cacheDir="$debootstrapDir/cache"
-keyringDir="$debootstrapDir/keyrings"
+buildDir="$debootstrapDataDir/builds"
+cacheDir="$debootstrapDataDir/cache"
+keyringDir="$debootstrapDataDir/keyrings"
 while true; do
     case "$1" in
        -a | --arch)        debianArch="$2" ; shift 2 ;;
@@ -88,6 +89,9 @@ mkdir -p "$keyringDir" "$cacheDir" "$buildDir"
 
 if [ -z $keyring ]; then
     cd "$keyringDir"
+
+    #%% Copy pinned keyring data into data folder (dsc, gpg, sha512)
+    cp --update=none "$debootstrapDir/keyrings/$keyringName"* "$keyringDir/"
 
     #%% Fetch keyring version
     title "Fetch keyring version"

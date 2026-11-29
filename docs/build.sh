@@ -12,15 +12,10 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        -- "$@"
-debuerreotypeDir="$debuerreotypeDir"
-debootstrapDir="$debootstrapDir"
-aptcacherngDir="$aptcacherngDir"
-dockerDir="$dockerDir"
-libvirtDir="$dockerDir"
+projectDir="$projectDir"
 
 # Paths
-docsDir="$(dirname "$(readlink -vf "$BASH_SOURCE")")"
-projectDir="$(dirname "$scriptDir")"
+docsDir="$projectDir/docs"
 usageRst="$docsDir/usages.rst"
 
 
@@ -29,7 +24,9 @@ usageRst="$docsDir/usages.rst"
 #------------------------------------------------------------------------------
 
 scripts=(
-    clean.sh
+    tests/docker.sh
+    tests/libvirt.sh
+    tests/ansible.sh
 
     scripts/apt-cacher-ng/build.sh
     scripts/apt-cacher-ng/start.sh
@@ -47,15 +44,17 @@ scripts=(
     scripts/docker/clean.sh
 
     scripts/libvirt/build.sh
-    scripts/libvirt/create_domain.sh
-    scripts/libvirt/create_image.sh
     scripts/libvirt/create_network.sh
     scripts/libvirt/create_pool.sh
+    scripts/libvirt/create_image.sh
     scripts/libvirt/create_volume.sh
+    scripts/libvirt/create_domain.sh
     scripts/libvirt/clean.sh
 
     scripts/ansible/build.sh
+    scripts/ansible/clean.sh
 
+    clean.sh
     .project.sh
 )
 > "$usageRst"

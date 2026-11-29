@@ -10,7 +10,8 @@
 #%   name:                 name of the pool
 #%
 #% Options:
-#%       --pool-dir=PATH   directory of the pool (default: './pool')
+#%       --pool-dir=PATH   directory of the pool
+#%                           (default: './data/libvirt/pool')
 #%
 #%   -h, --help            display this help
 #%       --colorless       omit colors
@@ -25,10 +26,10 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 projectUser="$projectUser"
 projectGroup="$projectGroup"
-libvirtDir="$libvirtDir"
+libvirtDataDir="$libvirtDataDir"
 
 # Options
-poolDir="$libvirtDir/pool"
+poolDir="$libvirtDataDir/pool"
 while true; do
     case "$1" in
        --pool-dir) poolDir="$2" ; shift 2 ;;

@@ -11,12 +11,23 @@ set -eu
 # Project
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
-       --confirm -- "$@"
+       --root --confirm -- "$@"
 debuerreotypeDir="$debuerreotypeDir"
 debootstrapDir="$debootstrapDir"
 aptcacherngDir="$aptcacherngDir"
 dockerDir="$dockerDir"
 libvirtDir="$libvirtDir"
+ansibleDir="$ansibleDir"
+
+# Configuration
+network="dib"
+
+
+#------------------------------------------------------------------------------
+#%% Run ansible clean script
+#------------------------------------------------------------------------------
+
+"$ansibleDir"/clean.sh --yes
 
 
 #------------------------------------------------------------------------------
@@ -24,6 +35,19 @@ libvirtDir="$libvirtDir"
 #------------------------------------------------------------------------------
 
 "$libvirtDir"/clean.sh --yes
+
+
+#------------------------------------------------------------------------------
+#%% Destroy/Undefine shared libvirt/ansible/builder network
+#------------------------------------------------------------------------------
+
+title "Destroy/Undefine libvirt network"
+netInfo="$(virsh net-info "$network" 2> /dev/null)" || true
+if grep -q "^Active:.*yes" <<< "$netInfo"; then
+    virsh net-destroy "$network" > /dev/null
+    virsh net-undefine "$network" > /dev/null
+fi
+success
 
 
 #------------------------------------------------------------------------------
@@ -45,3 +69,11 @@ libvirtDir="$libvirtDir"
 #------------------------------------------------------------------------------
 
 "$debootstrapDir"/clean.sh --yes
+
+
+#------------------------------------------------------------------------------
+#%% Run apt-cacher-ng clean script
+#------------------------------------------------------------------------------
+
+"$aptcacherngDir"/clean.sh --yes
+

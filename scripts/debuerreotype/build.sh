@@ -19,7 +19,7 @@
 #%       --docker          build only docker image
 #%       --libvirt         build only libvirt image
 #%
-#%       --build-dir=PATH  build directory (default: './builds')
+#%       --build-dir=PATH  build directory (default: './data/debuerreotype/builds')
 #%                           note: build dir is mounted into debuerreotype container
 #%
 #%   -h, --help            display this help
@@ -36,12 +36,14 @@ source "$scriptDir/.project.sh" \
 projectUser="$projectUser"
 projectGroup="$projectGroup"
 debuerreotypeDir="$debuerreotypeDir"
+debuerreotypeDataDir="$debuerreotypeDataDir"
 aptcacherngDir="$aptcacherngDir"
+aptcacherngDataDir="$aptcacherngDataDir"
 debianArch="$debianArch"
 debianTimestamp="$debianTimestamp"
 
 # Options
-buildDir="$debuerreotypeDir/builds"
+buildDir="$debuerreotypeDataDir/builds"
 include=
 exclude=
 docker=false

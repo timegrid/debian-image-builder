@@ -16,7 +16,7 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --confirm -- "$@"
-aptcacherngDir="$aptcacherngDir"
+aptcacherngDataDir="$aptcacherngDataDir"
 
 
 #------------------------------------------------------------------------------
@@ -34,5 +34,5 @@ success
 #------------------------------------------------------------------------------
 
 title "Remove the log folder"
-rm -rf "$aptcacherngDir"/log
+rm -rf "$aptcacherngDataDir/log"
 success

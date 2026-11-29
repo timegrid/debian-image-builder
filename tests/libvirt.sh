@@ -13,7 +13,8 @@
 #%   --dhcp     use dhcp instead of static ip
 #%
 #% Properties:
-#%   network    debian 192.168.100.0/24
+#%   pool       dib-libvirt
+#%   network    dib 192.168.100.0/24
 #%   ip         192.168.100.<DEBIAN_VERSION>
 #%   domain     <SUITE>-libvirt.test
 
@@ -42,7 +43,7 @@ done
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
-network="debian"
+network="dib"
 domain="$suite-libvirt.test"
 sshdKeys="$libvirtDir/ssh"
 ip="192.168.100.${debianVersions[$suite]}/24"

@@ -16,22 +16,19 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --root --confirm -- "$@"
-libvirtDir="$libvirtDir"
+libvirtDataDir="$libvirtDataDir"
 
 # Configuration
-network="debian"
-pools=(
-    debian
-)
+pool="dib-libvirt"
 domains=
 for suite in "${!debianVersions[@]}"; do
-    domains="$domains $suite-libvirt.test $suite-ansible.test"
+    domains="$domains $suite-libvirt.test"
 done
 
 # Paths
-imageDir="$libvirtDir/image"
-poolDir="$libvirtDir/pool"
-xmlDir="$libvirtDir/xml"
+imageDir="$libvirtDataDir/image"
+poolDir="$libvirtDataDir/pool"
+xmlDir="$libvirtDataDir/xml"
 
 
 #------------------------------------------------------------------------------
@@ -65,29 +62,14 @@ success
 #------------------------------------------------------------------------------
 
 title "Destroy/Delete/Undefine libvirt pools"
-for pool in ${pools[*]}; do
-    poolInfo="$(virsh pool-info "$pool" 2> /dev/null)" || true
-    if grep -q "^State:.*running" <<< "$poolInfo"; then
-        virsh pool-destroy "$pool" > /dev/null
-    fi
-    if virsh pool-info "$pool" &> /dev/null; then
-        virsh pool-undefine "$pool" > /dev/null
-    fi
-done
-rm -rf "$poolDir"
-success
-
-
-#------------------------------------------------------------------------------
-#%% Destroy/Undefine libvirt network
-#------------------------------------------------------------------------------
-
-title "Destroy/Undefine libvirt network"
-netInfo="$(virsh net-info "$network" 2> /dev/null)" || true
-if grep -q "^Active:.*yes" <<< "$netInfo"; then
-    virsh net-destroy "$network" > /dev/null
-    virsh net-undefine "$network" > /dev/null
+poolInfo="$(virsh pool-info "$pool" 2> /dev/null)" || true
+if grep -q "^State:.*running" <<< "$poolInfo"; then
+    virsh pool-destroy "$pool" > /dev/null
 fi
+if virsh pool-info "$pool" &> /dev/null; then
+    virsh pool-undefine "$pool" > /dev/null
+fi
+rm -rf "$poolDir"
 success
 
 

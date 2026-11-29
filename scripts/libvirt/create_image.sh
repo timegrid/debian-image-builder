@@ -13,11 +13,12 @@
 #% Options:
 #%   -f, --format=FORMAT   format of the disk file (default: 'qcow2')
 #%   -s, --size=SIZE       size of the disk (default: '5G')
-#%   -l, --lv-path=PATH    path to lv, names vg/lv (default: '/dev/vg/root'),
-#%                           no path means no lvm
+#%   -l, --lv-path=PATH    path to lv, defines vg/lv name. no path means no lvm
+#%                           (default: '/dev/vg/root')
 #%   -S, --lv-size=LVSIZE  size of the root lv in percent (default: 100)
 #%   -t, --type=TYPE       type of the filesystem (default: 'ext4')
-#%       --image-dir=PATH  path for created disks (default: './image')
+#%       --image-dir=PATH  path for created disks
+#%                           (default: './data/libvirt/image')
 #%
 #%   -h, --help            display this help
 #%       --colorless       omit colors
@@ -33,7 +34,7 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 projectUser="$projectUser"
 projectGroup="$projectGroup"
-libvirtDir="$libvirtDir"
+libvirtDataDir="$libvirtDataDir"
 
 # Options
 format=qcow2
@@ -41,7 +42,7 @@ size=10G
 lvPath=/dev/vg/root
 lvSize=100
 type=ext4
-imageDir="$libvirtDir/image"
+imageDir="$libvirtDataDir/image"
 while true; do
     case "$1" in
        -f | --format)    format="$2"   ; shift 2 ;;

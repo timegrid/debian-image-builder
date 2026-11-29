@@ -17,6 +17,7 @@ scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --confirm -- "$@"
 debuerreotypeDir="$debuerreotypeDir"
+debuerreotypeDataDir="$debuerreotypeDataDir"
 
 # Images
 baseImage="$(grep -Po "(?<=^FROM ).*$" "$debuerreotypeDir/upstream/Dockerfile")"
@@ -28,9 +29,10 @@ image="$("$debuerreotypeDir/upstream/.docker-image.sh")"
 #------------------------------------------------------------------------------
 
 title "Remove debuerreotype builds"
-rm -rf "$debuerreotypeDir"/builds/docker
-rm -rf "$debuerreotypeDir"/builds/libvirt
-rm -rf "$debuerreotypeDir"/builds/debian.sh
+rm -rf "$debuerreotypeDataDir/builds/docker"
+rm -rf "$debuerreotypeDataDir/builds/libvirt"
+rm "$debuerreotypeDataDir/builds/debian.sh"
+rm "$debuerreotypeDataDir/builds/debian.sh.orig"
 success
 
 #------------------------------------------------------------------------------

@@ -61,18 +61,30 @@
 #%   projectGroup            gid of the directory of the .project.sh file
 #%
 #% Application Variables:
-#%   debootstrapDir          absolute path to the directory of debootstrap scripts
-#%                             envvar: DEBOOTSTRAP_DIR
-#%   debuerreotypeDir        absolute path to the directory of debuerreotype scripts
-#%                             envvar: DEBUERREOTYPE_DIR
-#%   aptcacherngDir          absolute path to the directory of apt-cacher-ng scripts
-#%                             envvar: APTCACHERNG_DIR
-#%   dockerDir               absolute path to the directory of docker scripts
-#%                             envvar: DOCKER_DIR
-#%   libvirtDir              absolute path to the directory of libvirt scripts
-#%                             envvar: LIBVIRT_DIR
-#%   ansibleDir              absolute path to the directory of ansible scripts
-#%                             envvar: ANSIBLE_DIR
+#%   scriptsDir              absolute path to the scripts dir (default: ./scripts)
+#%   debootstrapDir          absolute path to the scripts for debootstrap
+#%   debuerreotypeDir        absolute path to the scripts for debuerreotype
+#%   aptcacherngDir          absolute path to the scripts for apt-cacher-ng
+#%   dockerDir               absolute path to the scripts for docker
+#%   libvirtDir              absolute path to the scripts for libvirt
+#%   ansibleDir              absolute path to the scripts for ansible
+#%   builderDir              absolute path to the scripts for builder vm
+#%
+#%   dataDir                 absolute path to the data dir (default: ./data)
+#%   debootstrapDataDir      absolute path to the data of debootstrap
+#%                             envvar: DEBOOTSTRAP_DATA_DIR
+#%   debuerreotypeDataDir    absolute path to the data of debuerreotype
+#%                             envvar: DEBUERREOTYPE_DATA_DIR
+#%   aptcacherngDataDir      absolute path to the data of apt-cacher-ng
+#%                             envvar: APTCACHERNG_DATA_DIR
+#%   dockerDataDir           absolute path to the data of docker
+#%                             envvar: DOCKER_DATA_DIR
+#%   libvirtDataDir          absolute path to the data of libvirt
+#%                             envvar: LIBVIRT_DATA_DIR
+#%   ansibleDataDir          absolute path to the data of ansible
+#%                             envvar: ANSIBLE_DATA_DIR
+#%   builderDataDir          absolute path to the data of builder vm
+#%                             envvar: ANSIBLE_DATA_DIR
 #%
 #%   debianArch              architecture of debian builds (default: amd64)
 #%                             envvar: DEBIAN_ARCH
@@ -117,12 +129,23 @@ projectGroup="$(stat --format '%g' "$projectDir")"
 #------------------------------------------------------------------------------
 
 # Paths
-debootstrapDir="${DEBOOTSTRAP_DIR:-"$projectDir/scripts/debootstrap"}"
-debuerreotypeDir="${DEBUERREOTYPE_DIR:-"$projectDir/scripts/debuerreotype"}"
-aptcacherngDir="${APTCACHERNG_DIR:-"$projectDir/scripts/apt-cacher-ng"}"
-dockerDir="${DOCKER_DIR:-"$projectDir/scripts/docker"}"
-libvirtDir="${LIBVIRT_DIR:-"$projectDir/scripts/libvirt"}"
-ansibleDir="${ANSIBLE_DIR:-"$projectDir/scripts/ansible"}"
+scriptsDir="$projectDir/scripts"
+debootstrapDir="$scriptsDir/debootstrap"
+debuerreotypeDir="$scriptsDir/debuerreotype"
+aptcacherngDir="$scriptsDir/apt-cacher-ng"
+dockerDir="$scriptsDir/docker"
+libvirtDir="$scriptsDir/libvirt"
+ansibleDir="$scriptsDir/ansible"
+builderDir="$scriptsDir/builder"
+
+dataDir="${DATA_DIR:-"$projectDir/data"}"
+debootstrapDataDir="${DEBOOTSTRAP_DATA_DIR:-"$dataDir/debootstrap"}"
+debuerreotypeDataDir="${DEBUERREOTYPE_DATA_DIR:-"$dataDir/debuerreotype"}"
+aptcacherngDataDir="${APTCACHERNG_DATA_DIR:-"$dataDir/apt-cacher-ng"}"
+dockerDataDir="${DOCKER_DATA_DIR:-"$dataDir/docker"}"
+libvirtDataDir="${LIBVIRT_DATA_DIR:-"$dataDir/libvirt"}"
+ansibleDataDir="${ANSIBLE_DATA_DIR:-"$dataDir/ansible"}"
+builderDataDir="${BUILDER_DATA_DIR:-"$dataDir/builder"}"
 
 # Application
 debianArch="${DEBIAN_ARCH:-amd64}"

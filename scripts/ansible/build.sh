@@ -7,14 +7,17 @@
 #%   Builds a debian libvirt domain and provisions it with ansible.
 #%
 #% Arguments:
-#%   domain:            name of the domain (e.g. domain.test)
-#%   ip:                ipv4 of the domain (with cidr, e.g. 192.168.100.10/24)
+#%   domain:                      name of the domain (e.g. domain.test)
+#%   ip:                          ipv4 of the domain (with cidr, e.g. 192.168.100.10/24)
 #%
 #% Options:
-#%   -s, --suite=SUITE  codename of debian version
-#%   tags               ansible tags (default: setup)
-#%   image-size     size of the disk (default: '5G')
-#%   image-lv-size  size of the root lv in percent (default: 100)
+#%   -s, --suite=SUITE            codename of debian version
+#%       --tags=TAGS              ansible tags (default: setup)
+#%       --image-size=SIZE        size of the disk (default: '5G')
+#%       --image-lv-size=LVSIZE   size of the root lv in percent (default: 100)
+#%
+#%       --libvirt-data-dir=PATH  path to libvirt data dir (default: ./data/ansible/)
+#%       --pool-name=NAME         name of the pool (default: 'dib-ansible')
 
 set -eu
 
@@ -22,12 +25,13 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --short "s:t:" \
-       --long  "suite:,tags:,image-size:,image-lv-size:" \
+       --long  "suite:,tags:,image-size:,image-lv-size:,libvirt-data-dir:,pool-name:" \
        --root \
        -- "$@"
 aptcacherngDir="$aptcacherngDir"
 libvirtDir="$libvirtDir"
 ansibleDir="$ansibleDir"
+ansibleDataDir="$ansibleDataDir"
 debianDefault="$debianDefault"
 
 # Options
@@ -35,12 +39,16 @@ suite="$debianDefault"
 tags="setup"
 imageSize=5G
 imageLvSize=100
+libvirtDataDir="$ansibleDataDir"
+poolName="dib-ansible"
 while true; do
     case "$1" in
-       -s | --suite)    suite="$2"       ; shift 2 ;;
-       -t | --tags)     tags="$2"        ; shift 2 ;;
-       --image-size)    imageSize="$2"   ; shift 2 ;;
-       --image-lv-size) imageLvSize="$2" ; shift 2 ;;
+       -s | --suite)       suite="$2"          ; shift 2 ;;
+       -t | --tags)        tags="$2"           ; shift 2 ;;
+       --image-size)       imageSize="$2"      ; shift 2 ;;
+       --image-lv-size)    imageLvSize="$2"    ; shift 2 ;;
+       --libvirt-data-dir) libvirtDataDir="$2" ; shift 2 ;;
+       --pool-name)        poolName="$2"       ; shift 2 ;;
 
        --) shift; break ;;
        *)  usage "ERROR: unknown flag '$1'." 1 ;;
@@ -52,9 +60,9 @@ domain="${1:-}"; shift || usage "missing argument: domain" 1
 ip="${1:-}"; shift || usage "missing argument: ip" 1
 
 # Configuration
-network="debian"
+network="dib"
 sshdKeys="$libvirtDir/ssh"
-pool="debian"
+export LIBVIRT_DATA_DIR="$libvirtDataDir"
 
 # Interface
 interface="static"
@@ -71,7 +79,7 @@ if ! virsh dominfo "$domain" &> /dev/null; then
     buildArgs=(
         --network-name     "$network"
         --network-ip4-net  "$ip"
-        --pool-name        "$pool"
+        --pool-name        "$poolName"
         --domain-name      "$domain"
         --domain-sshd-keys "$sshdKeys"
         --domain-interface "$interface"

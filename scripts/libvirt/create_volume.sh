@@ -27,7 +27,6 @@ source "$scriptDir/.project.sh" \
        -- "$@"
 projectUser="$projectUser"
 projectGroup="$projectGroup"
-libvirtDir="$libvirtDir"
 
 # Options
 name=

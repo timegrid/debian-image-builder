@@ -7,7 +7,10 @@
 #%   Tests an image build for docker.
 #%
 #% Arguments:
-#%   suite      debian codename (e.g. 'bookworm')
+#%   suite  debian codename (e.g. 'bookworm')
+#%
+#% Properties:
+#%   image  debian:<SUITE>-slim
 
 set -eu
 
