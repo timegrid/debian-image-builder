@@ -21,7 +21,7 @@ scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --root \
        -- "$@"
-projectDir="$projectDir"
+ansibleDir="$ansibleDir"
 
 # Options
 while true; do
@@ -43,7 +43,7 @@ ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
 #%% Build the libvirt domain and provision it with ansible
 #------------------------------------------------------------------------------
 
-"$projectDir/build.sh" --suite "$suite" "$domain" "$ip"
+"$ansibleDir/build.sh" --suite "$suite" "$domain" "$ip"
 
 
 #------------------------------------------------------------------------------

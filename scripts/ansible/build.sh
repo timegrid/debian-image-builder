@@ -12,14 +12,17 @@
 #%
 #% Options:
 #%   -s, --suite=SUITE  codename of debian version
+#%   tags               ansible tags (default: setup)
+#%   image-size     size of the disk (default: '5G')
+#%   image-lv-size  size of the root lv in percent (default: 100)
 
 set -eu
 
 # Project
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
-       --short "s:" \
-       --long  "suite:" \
+       --short "s:t:" \
+       --long  "suite:,tags:,image-size:,image-lv-size:" \
        --root \
        -- "$@"
 aptcacherngDir="$aptcacherngDir"
@@ -29,9 +32,15 @@ debianDefault="$debianDefault"
 
 # Options
 suite="$debianDefault"
+tags="setup"
+imageSize=5G
+imageLvSize=100
 while true; do
     case "$1" in
-       -s | --suite) suite="$2" ; shift 2 ;;
+       -s | --suite)    suite="$2"       ; shift 2 ;;
+       -t | --tags)     tags="$2"        ; shift 2 ;;
+       --image-size)    imageSize="$2"   ; shift 2 ;;
+       --image-lv-size) imageLvSize="$2" ; shift 2 ;;
 
        --) shift; break ;;
        *)  usage "ERROR: unknown flag '$1'." 1 ;;
@@ -67,6 +76,8 @@ if ! virsh dominfo "$domain" &> /dev/null; then
         --domain-sshd-keys "$sshdKeys"
         --domain-interface "$interface"
         --domain-ip4       "$ip"
+        --image-size       "$imageSize"
+        --image-lv-size    "$imageLvSize"
     )
     "$libvirtDir/build.sh" "${buildArgs[@]}" "$suite"
 fi
@@ -124,6 +135,15 @@ trap "$aptcacherngDir/stop.sh" EXIT
 
 
 #------------------------------------------------------------------------------
+#%% Check if host key needs to be added to known hosts
+#------------------------------------------------------------------------------
+
+title "Check if host key needs to be added to known_hosts"
+ssh -i $libvirtDir/ssh/libvirtlocal "root@${domain}" yes
+success
+
+
+#------------------------------------------------------------------------------
 #%% Run ansible
 #------------------------------------------------------------------------------
 
@@ -132,7 +152,7 @@ ansibleArgs=(
     --timeout 100
     --inventory "$domain",
     --user root
-    --tags setup
+    --tags $tags
 )
 
 title "Run ansible"

@@ -29,7 +29,6 @@ usageRst="$docsDir/usages.rst"
 #------------------------------------------------------------------------------
 
 scripts=(
-    build.sh
     clean.sh
 
     scripts/apt-cacher-ng/build.sh
@@ -54,6 +53,8 @@ scripts=(
     scripts/libvirt/create_pool.sh
     scripts/libvirt/create_volume.sh
     scripts/libvirt/clean.sh
+
+    scripts/ansible/build.sh
 
     .project.sh
 )
