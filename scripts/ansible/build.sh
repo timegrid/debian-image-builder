@@ -139,7 +139,7 @@ trap "$aptcacherngDir/stop.sh" EXIT
 #------------------------------------------------------------------------------
 
 title "Check if host key needs to be added to known_hosts"
-ssh -i $libvirtDir/ssh/libvirtlocal "root@${domain}" yes
+ssh -i $libvirtDir/ssh/libvirtlocal "root@${domain}" true
 success
 
 
