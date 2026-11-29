@@ -359,11 +359,11 @@ Install requirements
 
       # Debian
       sudo apt-get install \
-          debootstap jetring gnupg2 \
+          debootstrap jetring gnupg2 \
           docker.io \
-          libvirt-daemon-system qemu-system \
-          virt-manager virt-viewer virtinst \
-          libguestfs-tools \
+          libvirt-daemon-system libvirt-clients qemu-system-x86 \
+          bridge-utils libguestfs-tools virtinst \
+          virt-manager virt-viewer \
           sipcalc \
           ansible
 
@@ -374,8 +374,8 @@ Install requirements
           debootstap jetring gnupg \
           docker \
           libvirt qemu-base iptables-nft dnsmasq dmidecode openbsd-netcat \
-          virt-manager virt-viewer \
           libguestfs guestfs-tools \
+          virt-manager virt-viewer \
           sipcalc \
           ansible
 
@@ -401,6 +401,14 @@ Add the ssh key (no passphrase) to your ssh agent
 
     cp ./libvirt/ssh/libvirtlocal* ~/.ssh/
     ssh-add ~/.ssh/libvirtlocal
+
+Optionally add this section to your ``~/.ssh/config`` for convenience
+::
+
+    Host 192.168.100.* *-libvirt.test *-ansible.test *-builder.test
+        User root
+        IdentityFile <PATH_TO>/debian-image-builder/scripts/libvirt/ssh/libvirtlocal
+        IdentitiesOnly yes
 
 If you use a firewall, adjust the rules for the vm network, e.g. nftables
 ::
