@@ -126,7 +126,7 @@ ansibleDir="${ANSIBLE_DIR:-"$projectDir/scripts/ansible"}"
 
 # Application
 debianArch="${DEBIAN_ARCH:-amd64}"
-debianDefault="trixie"
+debianTimestamp="${DEBIAN_TIMESTAMP:-2026-11-29T00:00:00Z}"
 declare -A debianVersions=(
     [woody]=3
     [etch]=4
@@ -140,6 +140,18 @@ declare -A debianVersions=(
     [bookworm]=12
     [trixie]=13
 )
+getLatestDebian() {
+    local latestVersion=0 latestSuite= version= suite=
+    for suite in "${!debianVersions[@]}"; do
+        version="${debianVersions[$suite]}"
+        if [ $version -gt $latestVersion ]; then
+            latestVersion="$version"
+            latestSuite="$suite"
+        fi
+    done
+    echo "$latestSuite"
+}
+debianDefault="$(getLatestDebian)"
 
 # Calculate shasum of stdin input
 shasum_stdin() {
