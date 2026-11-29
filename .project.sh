@@ -126,7 +126,6 @@ ansibleDir="${ANSIBLE_DIR:-"$projectDir/scripts/ansible"}"
 
 # Application
 debianArch="${DEBIAN_ARCH:-amd64}"
-debianTimestamp="${DEBIAN_TIMESTAMP:-2026-10-03T00:00:00Z}"
 debianDefault="trixie"
 declare -A debianVersions=(
     [woody]=3
