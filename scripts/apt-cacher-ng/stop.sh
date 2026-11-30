@@ -28,5 +28,5 @@ if [ -z "$(docker ps -f "name=apt-cacher-ng" -f "status=running" -q)" ]; then
 else
     docker stop apt-cacher-ng > /dev/null
 fi
-docker rm apt-cacher-ng &> /dev/null
+docker rm apt-cacher-ng &> /dev/null || true
 success
