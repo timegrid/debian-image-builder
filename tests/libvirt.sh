@@ -59,6 +59,7 @@ if $dhcp; then interface="dhcp"; fi
 
 #------------------------------------------------------------------------------
 #%% Build the libvirt domain
+#%% @scripts/libvirt/build.sh
 #------------------------------------------------------------------------------
 
 if ! virsh dominfo "$domain" &> /dev/null; then

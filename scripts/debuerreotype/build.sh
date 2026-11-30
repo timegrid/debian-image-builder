@@ -148,6 +148,7 @@ chown "$projectUser:$projectGroup" "$buildDir/debian.sh"
 
 #------------------------------------------------------------------------------
 #%% Bootstrap a debuerreotype docker image
+#%% @scripts/debuerreotype/bootstrap.sh
 #------------------------------------------------------------------------------
 
 if ! docker image inspect "$image" &> /dev/null; then
@@ -156,6 +157,7 @@ fi
 
 #------------------------------------------------------------------------------
 #%% Run an apt-cacher-ng docker service
+#%% @scripts/apt-cacher-ng/start.sh
 #------------------------------------------------------------------------------
 
 $aptcacherngDir/start.sh

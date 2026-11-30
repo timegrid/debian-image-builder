@@ -38,6 +38,7 @@ image="debian:$suite-slim"
 
 #------------------------------------------------------------------------------
 #%% Build the docker image
+#%% @scripts/docker/build.sh
 #------------------------------------------------------------------------------
 
 if ! docker image inspect "$image" &> /dev/null; then

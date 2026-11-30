@@ -46,6 +46,7 @@ ip="192.168.100.2$(printf "%02d" "${debianVersions[$suite]}")/24"
 
 #------------------------------------------------------------------------------
 #%% Build the builder libvirt domain and provision it with ansible
+#%% @scripts/builder/build.sh
 #------------------------------------------------------------------------------
 
 ansibleArgs=(

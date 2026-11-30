@@ -20,15 +20,21 @@
 #%
 #% Target Options:
 #%   -h, --help              print usage
+#%       --process           print full process
 #%   -y, --yes               autoconfim, if --confirm was requested
 #%       --colorless         omit colors for CI usage
 #%
 #% Output Functions:
+#%   process()               prints process
+#%                             $1: include tasks from other files (default: false)
+#%                             $2: script to parse (default: sourcing script)
+#%                             $3: omit header (default: false)
+#%                             $4: offset indent (default: none)
 #%   usage()                 prints usage and exits
 #%                             $1: message to print (default: none)
 #%                             $2: exit code (default: 0)
 #%                             $3: script to parse (default: sourcing script)
-#%                             $4: usage text (default: parsed #% comments)
+#%                             $4: omit header (default: false)
 #%   title()                 prints a title
 #%                             $1: content
 #%   info()                  prints an info message
@@ -272,16 +278,36 @@ declare -A color=(
 
 # Parse the script and outputs all lines starting with `#%`. On exit code 0,
 # append "Process:" and all lines starting with `#%%` as bullet list.
+# Lines like `#%% @SCRIPTPATH` optionally include the process list of the
+# included script (path relative to `$projectDir`)
 # Works with intendation as well.
+process() {
+    local recurse=${1-} script="${2:-"$0"}" offset=${3-} omit="${4-}" comments=
+    [ ${#offset} -gt 100 ] && echo "$offset... (items omitted) ..." && return
+    comments="$(sed -n '/^ *#%%/,/^$/s/^\( *\)#%% \{0,1\}/\1/p' "$script")"
+    [ ! "$omit" ] && echo -e "Process:"
+    while IFS= read -r line; do
+        indent="${line%%[! ]*}"
+        item="${line#$indent}"
+        if [[ $item == @* ]]; then
+            [ $recurse ] && process     \
+                true                    \
+                "$projectDir/${item#@}" \
+                "$offset$indent    "    \
+                false
+        else
+            echo "$offset$indent- $item"
+        fi
+    done <<< $comments
+}
 usage() {
-    local message="${1-}" exit="${2:-0}" script="${3:-"$0"}" omit="${4-}"
-    local comments="$(sed -n '/^ *#%/,/^$/s/^\( *\)#% \{0,1\}/\1/p' "$script")"
+    local message="${1-}" exit="${2:-0}" script="${3:-"$0"}" omit="${4-}" comments=
+    comments="$(sed -n '/^ *#%/,/^$/s/^\( *\)#% \{0,1\}/\1/p' "$script")"
     [ "$message" ] && echo -e "$0: $message\n"
     [ ! "$omit" ] && sed -n "/^ *%/!p" <<< $comments && echo
     if [ $exit -le 0 ]; then
         echo -ne "${color[dim]-}"
-        [ ! "$omit"] && echo -e "Process:"
-        sed -n "s/^\( *\)% \{0,1\}/\1- /p" <<< $comments
+        process
         echo -ne "${color[reset]-}"
     fi
     if [ $exit -ge 0 ]; then exit $exit; fi
@@ -382,14 +408,15 @@ options() {
     local arguments=()
     for argument in "$@"; do
         case "$argument" in
-                --colorless) color=()      ;;
-           -y | --yes)       confirm=false ;;
-           *) arguments+=( "$argument" )   ;;
+                --colorless) color=()           ;;
+           -y | --yes)       confirm=false      ;;
+           *) arguments+=( "$argument" )        ;;
         esac
     done
     for argument in "$@"; do
         case "$argument" in
-           -h | --help)      usage         ;;
+           -h | --help)      usage              ;;
+                --process)   process true; exit ;;
            *) ;;
         esac
     done

@@ -73,6 +73,7 @@ export ANSIBLE_CONFIG="$ansibleDir/ansible.cfg"
 
 #------------------------------------------------------------------------------
 #%% Build the libvirt domain
+#%% @scripts/libvirt/build.sh
 #------------------------------------------------------------------------------
 
 if ! virsh dominfo "$domain" &> /dev/null; then
@@ -136,6 +137,7 @@ success
 
 #------------------------------------------------------------------------------
 #%% Run an apt-cacher-ng docker service
+#%% @scripts/apt-cacher-ng/start.sh
 #------------------------------------------------------------------------------
 
 $aptcacherngDir/start.sh

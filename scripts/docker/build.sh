@@ -59,6 +59,7 @@ rootfs="$debuerreotypeDir/builds/docker/$serial/$debianArch/$suite/slim/rootfs.t
 
 #------------------------------------------------------------------------------
 #%% Build debuerreotype rootfs
+#%% @scripts/debuerreotype/build.sh
 #------------------------------------------------------------------------------
 
 if [ ! -f "$rootfs" ]; then

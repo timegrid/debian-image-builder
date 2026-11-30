@@ -48,7 +48,7 @@ debianDefault="$debianDefault"
 suite="$debianDefault"
 tags="setup,builder"
 imageSize=50G
-imageLvSize=100
+imageLvSize=20
 cpus=8
 memory=8192
 libvirtDataDir="$builderDataDir"
@@ -87,6 +87,7 @@ export ANSIBLE_CONFIG="$ansibleDir/ansible.cfg"
 
 #------------------------------------------------------------------------------
 #%% Build the libvirt domain
+#%% @scripts/libvirt/build.sh
 #------------------------------------------------------------------------------
 
 if ! virsh dominfo "$domain" &> /dev/null; then
@@ -152,6 +153,7 @@ success
 
 #------------------------------------------------------------------------------
 #%% Run an apt-cacher-ng docker service
+#%% @scripts/apt-cacher-ng/start.sh
 #------------------------------------------------------------------------------
 
 $aptcacherngDir/start.sh

@@ -64,6 +64,7 @@ chown "$projectUser:$projectGroup" "$buildDir"
 
 #------------------------------------------------------------------------------
 #%% Create debootstrap rootfs for docker base images
+#%% @scripts/debootstrap/build.sh
 #------------------------------------------------------------------------------
 
 "$debootstrapDir/build.sh" "$baseSuite" "$debianArch"
@@ -105,6 +106,7 @@ success
 
 #------------------------------------------------------------------------------
 #%% Build and run apt-cacher-ng docker image based on debootstrap rootfs (big size)
+#%% @scripts/apt-cacher-ng/start.sh
 #------------------------------------------------------------------------------
 
 "$aptcacherngDir/start.sh"
@@ -113,6 +115,7 @@ export http_proxy="http://$(docker exec apt-cacher-ng sh -c "hostname --ip-addre
 
 #------------------------------------------------------------------------------
 #%% Create optimized debuerreotype rootfs for docker base images
+#-%% @scripts/debuerreotype/build.sh
 #------------------------------------------------------------------------------
 
 "$debuerreotypeDir/build.sh" "$baseSuite" --docker
@@ -152,6 +155,7 @@ success
 
 #------------------------------------------------------------------------------
 #%% Rebuild apt-cacher-ng docker image based on debuerreotype rootfs
+#%% @scripts/apt-cacher-ng/build.sh
 #------------------------------------------------------------------------------
 
 "$aptcacherngDir/build.sh" "$baseImage"
