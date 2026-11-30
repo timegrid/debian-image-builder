@@ -150,23 +150,22 @@ Features
   - [ ] volume file tar + create image + `virt-sysprep`_
   - [ ] `virt-clone`_
 
-- [ ] Builder VM (`ansible libvirt`_ / `ansible docker`_)
+- [x] Builder VM
 
-  - [ ] Create debian rootfs
-  - [ ] Create docker image
-  - [ ] Create VM environment
-  - [ ] Create VM
-  - [ ] Clone VM
+  - [x] `debian-image-builder`_
+  - [ ] `ansible libvirt`_ / `ansible docker`_
 
-.. _netinst iso:         https://www.debian.org/distrib/netinst
-.. _cloud image:         https://cloud.debian.org/images/cloud
+.. _netinst iso:          https://www.debian.org/distrib/netinst
+.. _cloud image:          https://cloud.debian.org/images/cloud
 
-.. _debian image:        https://hub.docker.com/_/debian
-.. _debuerreotype image: https://hub.docker.com/r/debuerreotype/debuerreotype
+.. _debian image:         https://hub.docker.com/_/debian
+.. _debuerreotype image:  https://hub.docker.com/r/debuerreotype/debuerreotype
 
-.. _ansible:             https://docs.ansible.com/ansible/latest
-.. _ansible libvirt:     https://docs.ansible.com/ansible/latest/collections/community/libvirt
-.. _ansible docker:      https://docs.ansible.com/ansible/latest/collections/community/docker
+.. _ansible:              https://docs.ansible.com/ansible/latest
+.. _ansible libvirt:      https://docs.ansible.com/ansible/latest/collections/community/libvirt
+.. _ansible docker:       https://docs.ansible.com/ansible/latest/collections/community/docker
+
+.. _debian-image-builder: https://github.com/timegrid/debian-image-builder
 
 .. _no signature:
    https://cloud.debian.org/images/cloud/
@@ -196,6 +195,11 @@ It includes tasks for
   - configuration (sane default)
   - motd (stats)
 
+- builder
+
+  - packages (install `debian-image-builder`_ requirements)
+  - application (clone `debian_image-builder`_ repo)
+
 
 **Security:**
 
@@ -222,6 +226,23 @@ Other considerations:
 - The initial libvirt VM password is passed via parameter
 - The provided sshd/ssh keys are obviously not secure and should not be used beyond testing
 
+**Sizes:**
+
+trixie
+- debootstrap
+    - rootfs: 214 M
+- debuerreotype
+    - rootfs.tar.gz
+        - docker: 29.5 M
+        - libvirt 372 M
+- docker
+    - trixie-slim: 78.8 MB
+- libvirt
+    - image: 695 M
+    - pool: 910 M
+- builder
+    - pool: 5.36 G
+
 **Todo:**
 
 - Replace sipcalc (AUR package)
@@ -229,12 +250,15 @@ Other considerations:
 - Add swap partition to libvirt storages
 - Add lvg pool capability
 - Build and clone libvirt VM templates
-- Bootstrap a builder VM and try to replace/trigger bash scripts with an ansible role
+- Try to replace/trigger bash scripts with an ansible role
 - Try to use debuerreotype scripts without docker environment and ``examples/debian.sh``
   (better parametrization, omit unneccessary builds)
 - Remove verification of sha512sum of keyring package
   (now that the dsc file and sign key is pinned)
 - Add generation script for ssh/sshd keys
+- LVM encryption
+- Automated (non-interactive) test mode
+- Split .project into own repository
 
 
 Files
@@ -298,17 +322,21 @@ Files
     │   │   ├── build.sh                     - build libvirt VM
     │   │   └── clean.sh                     - clean artifacts
     │   │
-    │   └── ansible/                         - ansible playbook
-    │       ├── group_vars/                  - group variables
-    │       │   └── all.yml                  - group variables for all hosts
-    │       ├── roles/                       - roles
-    │       │   ├── system/                  - basic debian system provisioning
-    │       │   └── sshd/                    - sshd service configuration
-    │       │
-    │       ├── ansible.cfg                  - configuration
-    │       ├── debian.yml                   - playbook
-    │       │
-    │       ├── build.sh                     - build ansible VM
+    │   ├── ansible/                         - ansible playbook
+    │   │   ├── group_vars/                  - group variables
+    │   │   │   └── all.yml                  - group variables for all hosts
+    │   │   ├── roles/                       - roles
+    │   │   │   ├── system/                  - basic debian system provisioning
+    │   │   │   └── sshd/                    - sshd service configuration
+    │   │   │
+    │   │   ├── ansible.cfg                  - configuration
+    │   │   ├── debian.yml                   - playbook
+    │   │   │
+    │   │   ├── build.sh                     - build ansible VM
+    │   │   └── clean.sh                     - clean artifacts
+    │   │
+    │   └── builder/                         - builder scripts
+    │       ├── build.sh                     - build builder VM
     │       └── clean.sh                     - clean artifacts
     │
     ├── data/                                - generated data (not git tracked)
@@ -334,7 +362,12 @@ Files
     │   │   ├── pool/NAME/                   - pool directory
     │   │   └── xml/                         - generated xml definitions
     │   │
-    │   └── ansible/                         - ansible data
+    │   ├── ansible/                         - ansible data
+    │   │   ├── image/                       - image directory
+    │   │   ├── pool/NAME/                   - pool directory
+    │   │   └── xml/                         - generated xml definitions
+    │   │
+    │   └── builder/                         - builder data
     │       ├── image/                       - image directory
     │       ├── pool/NAME/                   - pool directory
     │       └── xml/                         - generated xml definitions
@@ -374,7 +407,7 @@ Install requirements
           libvirt-daemon-system libvirt-clients qemu-system-x86 \
           bridge-utils libguestfs-tools virtinst \
           virt-manager virt-viewer \
-          sipcalc \
+          patch sipcalc \
           ansible
 
 - Archlinux
@@ -383,11 +416,11 @@ Install requirements
       # Archlinux
       sudo pacman -S \
           debootstap jetring gnupg \
-          docker \
+          docker patch \
           libvirt qemu-base iptables-nft dnsmasq dmidecode openbsd-netcat \
           libguestfs guestfs-tools \
           virt-manager virt-viewer \
-          ansible
+          ansible \
       # AUR
       yay -S sipcalc
 
@@ -403,10 +436,15 @@ Add the hosts to ``/etc/hosts``, e.g. for the test scripts
     # debian image builder
     192.168.100.11		bullseye-libvirt.test
     192.168.100.111		bullseye-ansible.test
+    192.168.100.211		bullseye-builder.test
+
     192.168.100.12		bookworm-libvirt.test
     192.168.100.112		bookworm-ansible.test
+    192.168.100.212		bookworm-builder.test
+
     192.168.100.13		trixie-libvirt.test
     192.168.100.113		trixie-ansible.test
+    192.168.100.213		trixie-builder.test
 
 Add the ssh key (no passphrase) to your ssh agent
 ::
@@ -417,7 +455,7 @@ Add the ssh key (no passphrase) to your ssh agent
 Optionally add this section to your root/user ``~/.ssh/config`` for convenience
 ::
 
-    Host 192.168.100.* *-libvirt.test *-ansible.test
+    Host 192.168.100.* *-libvirt.test *-ansible.test *-builder.test
         User root
         IdentityFile <PATH_TO>/debian-image-builder/scripts/libvirt/ssh/libvirtlocal
         IdentitiesOnly yes
@@ -599,6 +637,57 @@ Manually run a system upgrade via the ansible playbook
         --tags upgrade \
         scripts/ansible/debian.yml
 
+builder
+'''''''
+
+.. NOTE::
+   Note: By default a libvirt network "dib" in range 192.168.100.0/24
+   and interface "virt-dib" are created.
+
+Build and run an ansible provisioned trixie libvirt VM ``trixie-builder.test``
+on ``192.168.100.212`` via test script
+::
+
+    ./tests/builder.sh trixie
+
+Build and run a custom ansible provisioned trixie libvirt VM ``my-trixie-builder.test``
+on ``192.168.100.51``:
+
+1. Add the host to ``/etc/hosts``
+   ::
+
+        # debian image builder
+        192.168.100.51		my-trixie-builder.test
+
+2. Run the build script
+   ::
+
+        ./scripts/builder/build.sh --suite trixie my-trixie-builder.test 192.168.100.51
+
+3. Connect to the VM
+   ::
+
+        ssh admin@my-trixie-builder.test
+        ssh root@my-trixie-builder.test
+
+4. Delete the VM
+   ::
+
+        virsh destroy my-trixie-builder.test
+        virsh undefine my-trixie-builder.test
+        rm ./data/builder/image/my-trixie-builder.test.lvm.ext4.qcow2
+        rm ./data/builder/pool/develop/my-trixie-builder.test.lvm.ext4.qcow2
+
+Manually run the ansible playbook
+::
+
+    ansible-playbook \
+        --timeout 100 \
+        --inventory my-trixie-ansible.test, \
+        --user root \
+        --tags setup,builder \
+        scripts/ansible/debian.yml
+
 clean
 '''''
 
@@ -608,6 +697,8 @@ Clean artifacts (custom domains need to be undefined manually)
     # all (calls all scripts below)
     ./clean.sh
 
+    # builder
+    ./scripts/builder/clean.sh
     # ansible
     ./scripts/ansible/clean.sh
     # libvirt
@@ -805,37 +896,25 @@ To update this repo (e.g. after new suite 'trixie' was released):
 
    4. Commit the changes
 
-5. Test ``docker``
+5. Run all test scripts for old an new suite, fix and commit the changes::
 
-   1. Run docker test script for old and new suite
-      ::
+   # docker
+   ./tests/docker.sh bookworm
+   ./tests/docker.sh trixie
 
-       ./tests/docker.sh bookworm
-       ./tests/docker.sh trixie
+   # libvirt
+   ./tests/libvirt.sh bookworm
+   ./tests/libvirt.sh trixie
 
-   2. Add fixes if neccessary and commit the changes
+   # ansible
+   ./tests/ansible.sh bookworm
+   ./tests/ansible.sh trixie
 
-6. Test ``libvirt``
+   # builder
+   ./tests/builder.sh bookworm
+   ./tests/builder.sh trixie
 
-   1. Run libvirt test script for old and new suite
-      ::
-
-       ./tests/libvirt.sh bookworm
-       ./tests/libvirt.sh trixie
-
-   2. Add fixes if neccessary and commit the changes
-
-7. Test ``ansible``
-
-   1. Run ansible test script for old and new suite
-      ::
-
-       ./tests/ansible.sh bookworm
-       ./tests/ansible.sh trixie
-
-   2. Add fixes if neccessary and commit the changes
-
-8. Update examples in ``README.rst`` and commit the changes
+6. Update examples in ``README.rst`` and commit the changes
 
 
 License

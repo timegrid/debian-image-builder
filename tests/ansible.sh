@@ -2,18 +2,22 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./ansible.sh SUITE
+#% Usage: ./ansible.sh suite
 #%
 #%   Tests the ansible provisioning for a libvirt VM.
 #%
 #% Arguments:
-#%   suite      debian codename (e.g. 'bookworm')
+#%   suite          debian codename (e.g. 'bookworm')
 #%
 #% Properties:
-#%   pool       dib-ansible
-#%   network    dib 192.168.100.0/24
-#%   ip         192.168.100.(100+<DEBIAN_VERSION>)
-#%   domain     <SUITE>-ansible.test
+#%   pool           dib-ansible
+#%   network        dib 192.168.100.0/24
+#%   ip             192.168.100.(100+<DEBIAN_VERSION>)
+#%   domain         <SUITE>-ansible.test
+#%   cpus           2
+#%   memory         4096
+#%   imageSize      5G
+#%   imageLvSize    100%
 
 set -eu
 
@@ -36,7 +40,6 @@ done
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
-network="dib"
 domain="$suite-ansible.test"
 ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
 

@@ -298,3 +298,4 @@ domainArgs=(
 [ "$domainSshdKeys" ] && domainArgs+=( --sshd-keys "$domainSshdKeys" )
 "$libvirtDir/create_domain.sh" "${domainArgs[@]}" \
     "$domainName" "$networkName" "$poolName" "$volumeName"
+

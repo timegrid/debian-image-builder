@@ -18,9 +18,17 @@ aptcacherngDir="$aptcacherngDir"
 dockerDir="$dockerDir"
 libvirtDir="$libvirtDir"
 ansibleDir="$ansibleDir"
+builderDir="$builderDir"
 
 # Configuration
 network="dib"
+
+
+#------------------------------------------------------------------------------
+#%% Run builder clean script
+#------------------------------------------------------------------------------
+
+"$builderDir"/clean.sh --yes
 
 
 #------------------------------------------------------------------------------

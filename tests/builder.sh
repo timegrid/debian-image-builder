@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# For copyright and license terms, see LICENSE.txt (top level of repository)
+# Repository: https://github.com/timegrid/debian-image-builder
+#
+#% Usage: ./builder.sh suite
+#%
+#%   Tests builder libvirt VMs provisioned via ansible.
+#%
+#% Arguments:
+#%   suite          debian codename (e.g. 'bookworm')
+#%
+#% Properties:
+#%   pool           dib-builder
+#%   network        dib 192.168.100.0/24
+#%   ip             192.168.100.(200+<DEBIAN_VERSION>)
+#%   domain         <SUITE>-builder.test
+#%   cpus           4
+#%   memory         8192
+#%   imageSize      50G
+#%   imageLvSize    20%
+
+set -eu
+
+# Project
+scriptDir="$(dirname "$(readlink -vf "$0")")"
+source "$scriptDir/.project.sh" \
+       --root \
+       -- "$@"
+builderDir="$builderDir"
+
+# Options
+while true; do
+    case "$1" in
+       --) shift; break ;;
+       *)  usage "ERROR: unknown flag '$1'." 1 ;;
+    esac
+done
+
+# Arguments
+suite="${1:-}"; shift || usage "missing argument: suite" 1
+
+# Configuration
+domain="$suite-builder.test"
+ip="192.168.100.2$(printf "%02d" "${debianVersions[$suite]}")/24"
+
+
+#------------------------------------------------------------------------------
+#%% Build the builder libvirt domain and provision it with ansible
+#------------------------------------------------------------------------------
+
+ansibleArgs=(
+    --suite         "$suite"
+)
+"$builderDir/build.sh" "${ansibleArgs[@]}" "$domain" "$ip"
+
+
+#------------------------------------------------------------------------------
+#%% Connect to the builder libvirt domain via ssh (admin user)
+#------------------------------------------------------------------------------
+
+title "Connect to the libvirt domain via ssh (admin user)"
+ssh "admin@$domain"
+
+
+#------------------------------------------------------------------------------
+#%% Shutdown the builder libvirt domain
+#------------------------------------------------------------------------------
+
+title "Shutdown the libvirt domain"
+if ! virsh dominfo "$domain" | grep -q "^State:.*running"; then
+    info "not running, skipping destruction"
+else
+    virsh shutdown "$domain"
+fi
+success
+

@@ -1,0 +1,7 @@
+---
+# sources
+- name: fetch application repository
+  git:
+    repo: "{{ builder_repo }}"
+    dest: "{{ builder_dest }}"
+    version: "{{ builder_version }}"

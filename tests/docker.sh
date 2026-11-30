@@ -2,7 +2,7 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./docker.sh SUITE
+#% Usage: ./docker.sh suite
 #%
 #%   Tests an image build for docker.
 #%

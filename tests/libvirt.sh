@@ -2,7 +2,7 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./libvirt.sh [OPTIONS] SUITE
+#% Usage: ./libvirt.sh [OPTIONS] suite
 #%
 #%   Tests an image build for libvirt.
 #%
@@ -13,10 +13,14 @@
 #%   --dhcp     use dhcp instead of static ip
 #%
 #% Properties:
-#%   pool       dib-libvirt
-#%   network    dib 192.168.100.0/24
-#%   ip         192.168.100.<DEBIAN_VERSION>
-#%   domain     <SUITE>-libvirt.test
+#%   pool           dib-libvirt
+#%   network        dib 192.168.100.0/24
+#%   ip             192.168.100.<DEBIAN_VERSION>
+#%   domain         <SUITE>-libvirt.test
+#%   cpus           2
+#%   memory         4096
+#%   imageSize      5G
+#%   imageLvSize    100%
 
 set -eu
 
@@ -44,8 +48,8 @@ suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
 network="dib"
-domain="$suite-libvirt.test"
 sshdKeys="$libvirtDir/ssh"
+domain="$suite-libvirt.test"
 ip="192.168.100.${debianVersions[$suite]}/24"
 
 # Interface

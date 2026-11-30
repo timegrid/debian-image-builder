@@ -1,0 +1,18 @@
+---
+builder_apt_install:
+  - make
+  - patch
+  - gnupg2
+  - jetring
+  - debootstrap
+  - docker.io
+  - qemu-system-x86
+  - libvirt-daemon-system
+  - libvirt-clients
+  - virtinst
+  - libguestfs-tools
+  - bridge-utils
+  - sipcalc
+builder_repo: https://github.com/timegrid/debian-image-builder.git
+builder_dest: /opt/debian-image-builder
+builder_version: main

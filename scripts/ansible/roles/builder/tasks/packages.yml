@@ -1,0 +1,13 @@
+---
+# update
+- name: update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  when: system_apt_update
+
+# install
+- name: install packages
+  apt:
+    name: "{{ builder_apt_install }}"
+    state: present

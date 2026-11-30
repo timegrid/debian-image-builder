@@ -54,6 +54,9 @@ scripts=(
     scripts/ansible/build.sh
     scripts/ansible/clean.sh
 
+    scripts/builder/build.sh
+    scripts/builder/clean.sh
+
     clean.sh
     .project.sh
 )
