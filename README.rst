@@ -402,12 +402,12 @@ Install requirements
 
       # Debian
       sudo apt-get install \
+          make patch sipcalc \
           debootstrap jetring gnupg2 \
           docker.io \
           libvirt-daemon-system libvirt-clients qemu-system-x86 \
           bridge-utils libguestfs-tools virtinst \
           virt-manager virt-viewer \
-          patch sipcalc \
           ansible
 
 - Archlinux
@@ -415,8 +415,9 @@ Install requirements
 
       # Archlinux
       sudo pacman -S \
+          make patch \
           debootstap jetring gnupg \
-          docker patch \
+          docker \
           libvirt qemu-base iptables-nft dnsmasq dmidecode openbsd-netcat \
           libguestfs guestfs-tools \
           virt-manager virt-viewer \
