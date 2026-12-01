@@ -75,14 +75,6 @@ success
 
 
 #------------------------------------------------------------------------------
-#%% Connect to the inner libvirt builder libvirt domain via ssh (admin user)
-#------------------------------------------------------------------------------
-
-title "Connect to the libvirt domain via ssh (admin user)"
-ssh -i $libvirtDir/ssh/libvirtlocal "admin@$domain"
-
-
-#------------------------------------------------------------------------------
 #%% Shutdown the builder libvirt domain
 #------------------------------------------------------------------------------
 
