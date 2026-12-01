@@ -276,6 +276,7 @@ declare -A color=(
     [info]="\033[37m"
     [success]="\033[32m"
     [warning]="\033[33m"
+    [attention]="\033[38;5;172m"
     [error]="\033[91m"
 )
 
@@ -320,13 +321,13 @@ usage() {
 # Output
 title() {
     local path="$0" content="$1" prefix=
-    [ "$nested" = "kvm" ] && prefix="$(whoami)$(hostname):"
+    [ "$nested" = "kvm" ] && prefix="$(hostname)"
     path="${scriptDir#$projectDir/}/$(basename $path)"
     echo
     line
-    echo -ne "${color[bold]-}${color[title]-}>${color[reset]-} "
+    echo -ne "${color[dim]-}${color[title]-}$prefix>${color[reset]-} "
     echo -e  "${color[title]-}$content ...${color[reset]-}"
-    echo -e  "${color[subtitle]-}  $prefix${color[dim]-}./$path${color[reset]-}"
+    echo -e  "  ${color[dim]-}${color[subtitle]-}./$path${color[reset]-}"
 }
 info() {
     local content= label=
