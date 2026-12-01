@@ -140,6 +140,21 @@ success
 
 
 #------------------------------------------------------------------------------
+#%% Configure bridge for nested kvm
+#------------------------------------------------------------------------------
+
+title "Configure bridge for ipv6 (in nested kvm only)"
+info "name" "$name"
+nested="$(systemd-detect-virt 2> /dev/null || true)"
+if [ "$nested" = "kvm" ]; then
+    sysctl -w net.ipv6.conf.enp1s0.accept_ra=2
+else
+    info "not on kvm guest, skipping configuration"
+fi
+success
+
+
+#------------------------------------------------------------------------------
 #%% Start libvirt network
 #------------------------------------------------------------------------------
 

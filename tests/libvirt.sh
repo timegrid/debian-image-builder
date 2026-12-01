@@ -13,10 +13,11 @@
 #%   --dhcp     use dhcp instead of static ip
 #%
 #% Properties:
+#%                  HOST                          GUEST
+#%   network        dib 192.168.100.0/24          dibnested 10.0.0.0/24
+#%   ip             192.168.100.<DEBIAN_VERSION>  10.0.0.<DEBIAN_VERSION>
+#%   domain         <SUITE>-libvirt.test          <SUITE>-nested-libvirt.test
 #%   pool           dib-libvirt
-#%   network        dib 192.168.100.0/24
-#%   ip             192.168.100.<DEBIAN_VERSION>
-#%   domain         <SUITE>-libvirt.test
 #%   cpus           2
 #%   memory         4096
 #%   imageSize      5G
@@ -47,10 +48,18 @@ done
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
-network="dib"
-sshdKeys="$libvirtDir/ssh"
-domain="$suite-libvirt.test"
-ip="192.168.100.${debianVersions[$suite]}/24"
+nested="$(systemd-detect-virt 2> /dev/null || true)"
+if [ "$nested" = "kvm" ]; then
+    network="dibnested"
+    sshdKeys="$libvirtDir/ssh"
+    domain="$suite-nested-libvirt.test"
+    ip="10.0.0.${debianVersions[$suite]}/24"
+else
+    network="dib"
+    sshdKeys="$libvirtDir/ssh"
+    domain="$suite-libvirt.test"
+    ip="192.168.100.${debianVersions[$suite]}/24"
+fi
 
 # Interface
 interface="static"
@@ -64,6 +73,7 @@ if $dhcp; then interface="dhcp"; fi
 
 if ! virsh dominfo "$domain" &> /dev/null; then
     buildArgs=(
+        --network-name     "$network"
         --network-ip4-net  "$ip"
         --domain-name      "$domain"
         --domain-sshd-keys "$sshdKeys"
