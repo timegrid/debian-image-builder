@@ -229,19 +229,30 @@ Other considerations:
 **Sizes:**
 
 trixie
+
 - debootstrap
-    - rootfs: 214 M
+
+  - rootfs: 214 M
+
 - debuerreotype
-    - rootfs.tar.gz
-        - docker: 29.5 M
-        - libvirt 372 M
+
+  - rootfs.tar.gz
+
+    - docker: 29.5 M
+    - libvirt 372 M
+
 - docker
-    - trixie-slim: 78.8 MB
+
+  - trixie-slim: 78.8 MB
+
 - libvirt
-    - image: 695 M
-    - pool: 910 M
+
+  - image: 695 M
+  - pool: 910 M
+
 - builder
-    - pool: 5.36 G
+
+  - pool: 5.36 G
 
 **Todo:**
 
