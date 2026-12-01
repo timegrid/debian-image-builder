@@ -3,6 +3,7 @@
   sysctl:
     name: net.ipv6.conf.enp1s0.accept_ra
     value: '2'
+    sysctl_file: /etc/sysctl.d/10-nested-kvm.conf
     sysctl_set: true
     state: present
     reload: true
