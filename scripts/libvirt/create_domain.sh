@@ -236,7 +236,10 @@ else
     # update sshd keys
     if [ "$sshdKeys" ]; then
         for key in "$sshdKeys"/ssh_host_*; do
-            prepareArgs+=( --copy-in "$key:/etc/ssh" )
+            prepareArgs+=(
+                --copy-in "$key:/etc/ssh"
+                --chmod "0700:/etc/ssh/$(basename "$key")"
+            )
         done
     else
         prepareArgs+=( --run-command "dpkg-reconfigure openssh-server" )
