@@ -56,11 +56,31 @@ ansibleArgs=(
 
 
 #------------------------------------------------------------------------------
-#%% Connect to the builder libvirt domain via ssh (admin user)
+#%% Build docker on builder VM
+#------------------------------------------------------------------------------
+
+title "Build docker on builder VM"
+ssh -tti $libvirtDir/ssh/libvirtlocal "root@${domain}" \
+    /opt/debian-image-builder/tests/docker.sh "$suite"
+success
+exit
+
+#------------------------------------------------------------------------------
+#%% Build libvirt on builder VM
+#------------------------------------------------------------------------------
+
+title "Build libvirt on builder VM"
+ssh -tti $libvirtDir/ssh/libvirtlocal "root@${domain}" \
+    /opt/debian-image-builder/tests/libvirt.sh "$suite"
+success
+
+
+#------------------------------------------------------------------------------
+#%% Connect to the inner libvirt builder libvirt domain via ssh (admin user)
 #------------------------------------------------------------------------------
 
 title "Connect to the libvirt domain via ssh (admin user)"
-ssh "admin@$domain"
+ssh -i $libvirtDir/ssh/libvirtlocal "admin@$domain"
 
 
 #------------------------------------------------------------------------------

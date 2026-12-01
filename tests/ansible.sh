@@ -57,7 +57,7 @@ ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
 #------------------------------------------------------------------------------
 
 title "Connect to the libvirt domain via ssh (admin user)"
-ssh "admin@$domain"
+ssh -i $libvirtDir/ssh/libvirtlocal "admin@$domain"
 
 
 #------------------------------------------------------------------------------

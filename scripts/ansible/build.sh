@@ -127,7 +127,8 @@ success
 
 title "Wait for ssh connectivity"
 echo -n "  ..."
-while ! ssh -q -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 ${ip%/*} 'exit 0'; do
+sshOptions=-"-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 ${ip%/*}"
+while ! ssh -q $sshOptions 'exit 0'; do
     echo -n "."
     sleep 1
 done;

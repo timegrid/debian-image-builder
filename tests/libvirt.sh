@@ -32,6 +32,7 @@ source "$scriptDir/.project.sh" \
        --long "dhcp" \
        -- "$@"
 libvirtDir="$libvirtDir"
+nested="$nested"
 
 # Options
 dhcp=false
@@ -48,7 +49,6 @@ done
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
-nested="$(systemd-detect-virt 2> /dev/null || true)"
 if [ "$nested" = "kvm" ]; then
     network="dibnested"
     sshdKeys="$libvirtDir/ssh"
