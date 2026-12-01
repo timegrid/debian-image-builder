@@ -100,6 +100,8 @@
 #%   debianDefault           default debian codename: trixie
 #%   debianVersions          associative array of debian codenames to version
 #%
+#%   nested                  on kvm VMs "kvm", empty if not virtualized
+#%
 #% Application Functions:
 #%   shasum_file()           calculate shasum of a file (e.g. keyfile, rootfs.tar)
 #%                             $1: path to file
@@ -181,6 +183,7 @@ getLatestDebian() {
     echo "$latestSuite"
 }
 debianDefault="$(getLatestDebian)"
+nested="$(systemd-detect-virt 2> /dev/null || true)"
 
 # Calculate shasum of stdin input
 shasum_stdin() {
@@ -316,13 +319,14 @@ usage() {
 
 # Output
 title() {
-    local path="$0" content="$1"
+    local path="$0" content="$1" prefix=
+    [ "$nested" = "kvm" ] && prefix="$(whoami)$(hostname):"
     path="${scriptDir#$projectDir/}/$(basename $path)"
     echo
     line
     echo -ne "${color[bold]-}${color[title]-}>${color[reset]-} "
     echo -e  "${color[title]-}$content ...${color[reset]-}"
-    echo -e  "${color[subtitle]-}${color[dim]-}  ./$path${color[reset]-}"
+    echo -e  "${color[subtitle]-}  $prefix${color[dim]-}./$path${color[reset]-}"
 }
 info() {
     local content= label=
