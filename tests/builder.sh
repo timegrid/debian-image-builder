@@ -63,7 +63,6 @@ title "Build docker on builder VM"
 ssh -tti $libvirtDir/ssh/libvirtlocal "root@${domain}" \
     /opt/debian-image-builder/tests/docker.sh "$suite"
 success
-exit
 
 #------------------------------------------------------------------------------
 #%% Build libvirt on builder VM
