@@ -10,6 +10,4 @@
 - name: change permission of ssh key
   file:
     path: /opt/debian-image-builder/scripts/libvirt/ssh/libvirtlocal
-    #owner: root
-    #group: root
     mode: '0700'

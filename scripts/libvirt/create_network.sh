@@ -32,6 +32,7 @@ source "$scriptDir/.project.sh" \
 projectUser="$projectUser"
 projectGroup="$projectGroup"
 libvirtDataDir="$libvirtDataDir"
+nested="$nested"
 
 # Options
 uuid="$(uuidgen)"
@@ -135,21 +136,6 @@ if virsh net-info "$name" &> /dev/null; then
     info "network already defined, skipping definition"
 else
     virsh net-define "$netXml"
-fi
-success
-
-
-#------------------------------------------------------------------------------
-#%% Configure bridge for nested kvm
-#------------------------------------------------------------------------------
-
-title "Configure bridge for ipv6 (in nested kvm only)"
-info "name" "$name"
-nested="$(systemd-detect-virt 2> /dev/null || true)"
-if [ "$nested" = "kvm" ]; then
-    sysctl -w net.ipv6.conf.enp1s0.accept_ra=2
-else
-    info "not on kvm guest, skipping configuration"
 fi
 success
 

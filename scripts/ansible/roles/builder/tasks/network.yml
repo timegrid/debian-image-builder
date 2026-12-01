@@ -1,0 +1,8 @@
+---
+- name: set accept_ra = 2 on enp1s0 to enable IPv6 in nested kvm
+  sysctl:
+    name: net.ipv6.conf.enp1s0.accept_ra
+    value: '2'
+    sysctl_set: true
+    state: present
+    reload: true
