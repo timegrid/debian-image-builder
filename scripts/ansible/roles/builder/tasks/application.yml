@@ -5,3 +5,11 @@
     repo: "{{ builder_repo }}"
     dest: "{{ builder_dest }}"
     version: "{{ builder_version }}"
+
+# ssh key
+- name: change permission of ssh key
+  file:
+    path: /opt/debian-image-builder/scripts/libvirt/ssh/libvirtlocal
+    #owner: root
+    #group: root
+    mode: '0700'
