@@ -1,0 +1,14 @@
+<VirtualHost *:80>
+    DocumentRoot /var/www/html
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+
+<VirtualHost *:80>
+    ServerName nested.{{ system_hostname }}
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+    ProxyPreserveHost On
+    ProxyPass        "/" "http://10.0.0.{{ builder_debian_version }}/"
+    ProxyPassReverse "/" "http://10.0.0.{{ builder_debian_version }}/"
+</VirtualHost>

@@ -1,0 +1,66 @@
+---
+# update
+- name: update apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  when: system_apt_update
+
+# install
+- name: install apache2
+  apt:
+    name: apache2
+    state: present
+
+# modules
+- name: install apache2 modules
+  apache2_module:
+    state: present
+    name: "{{ item }}"
+  loop:
+    - proxy
+    - proxy_http
+
+# vhosts
+- name: configure vhosts
+  template:
+    src: vhosts.j2
+    dest: /etc/apache2/sites-available/000-default.conf
+    owner: root
+    group: root
+    mode: '0655'
+  notify: restart apache2
+
+# replace web content
+- name: replace web content
+  copy:
+    src: /etc/hostname
+    dest: /var/www/html/index.html
+    remote_src: true
+
+# update nested
+- name: update nested apt cache
+  apt:
+    update_cache: yes
+    cache_valid_time: 3600
+  when: system_apt_update
+  vars:
+    ansible_port: "{{ builder_nested_port }}"
+
+# install nested
+- name: install nested apache2
+  apt:
+    name: apache2
+    state: present
+  vars:
+    ansible_port: "{{ builder_nested_port }}"
+
+# replace web content
+- name: replace web content
+  copy:
+    src: /etc/hostname
+    dest: /var/www/html/index.html
+    remote_src: true
+  vars:
+    ansible_port: "{{ builder_nested_port }}"
+
