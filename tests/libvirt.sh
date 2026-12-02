@@ -30,7 +30,7 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --root \
-       --long "dhcp:,keep:" \
+       --long "dhcp,keep" \
        -- "$@"
 libvirtDir="$libvirtDir"
 nested="$nested"
