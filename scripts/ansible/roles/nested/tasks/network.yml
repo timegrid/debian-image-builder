@@ -13,6 +13,11 @@
       10.0.0.13			trixie-nested-libvirt.test
 
 # iptables
+- name: install iptables-persistent package
+  apt:
+    name: iptables-persistent
+    state: present
+
 - name: forward ssh ports (nat PREROUTING)
   iptables:
     table: nat
@@ -39,3 +44,8 @@
     jump: ACCEPT
     comment: "allow {{ item.key }} ssh"
   loop: "{{ builder_debian_versions | dict2items }}"
+
+- name: persist rules
+  command: netfilter-persistent save
+  changed_when: true
+
