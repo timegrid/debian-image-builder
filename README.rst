@@ -199,9 +199,12 @@ It includes tasks for
 
   - packages (install `debian-image-builder`_ requirements)
   - application (clone `debian_image-builder`_ repo)
-  - network (map ssh ports)
-  - service (nested apache on builder apache with reverse proxy)
+  - network (ip6 forwarding)
 
+- nested
+
+  - service (nested: apache, builder: reverse proxy)
+  - network (/etc/hosts, iptables ssh port forward)
 
 **Security:**
 

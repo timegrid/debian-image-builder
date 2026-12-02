@@ -60,17 +60,64 @@ ansibleArgs=(
 #------------------------------------------------------------------------------
 
 title "Build docker on builder VM"
-ssh -tti $libvirtDir/ssh/libvirtlocal "root@${domain}" \
+ssh -tti "$libvirtDir/ssh/libvirtlocal" "root@$domain" \
     /opt/debian-image-builder/tests/docker.sh "$suite"
 success
+
 
 #------------------------------------------------------------------------------
 #%% Build libvirt on builder VM
 #------------------------------------------------------------------------------
 
 title "Build libvirt on builder VM"
-ssh -tti $libvirtDir/ssh/libvirtlocal "root@${domain}" \
-    /opt/debian-image-builder/tests/libvirt.sh "$suite"
+ssh -tti "$libvirtDir/ssh/libvirtlocal" "root@$domain" \
+    /opt/debian-image-builder/tests/libvirt.sh --keep "$suite"
+success
+
+
+#------------------------------------------------------------------------------
+#%% Run an apt-cacher-ng docker service
+#%% @scripts/apt-cacher-ng/start.sh
+#------------------------------------------------------------------------------
+
+$aptcacherngDir/start.sh
+trap "$aptcacherngDir/stop.sh" EXIT
+
+
+#------------------------------------------------------------------------------
+#%% Setup nesting (ssh port map, apache2 service)
+#------------------------------------------------------------------------------
+
+ansibleArgs=(
+    --verbose
+    --timeout 100
+    --inventory "$domain",
+    --user root
+    --tags nested
+)
+
+title "Setup nesting (ssh port map, apache2 service)"
+ansible-playbook "${ansibleArgs[@]}" "$ansibleDir/debian.yml"
+success
+
+
+#------------------------------------------------------------------------------
+#%% Test nested ssh
+#------------------------------------------------------------------------------
+
+title "Test nested ssh"
+ssh -i "$libvirtDir/ssh/libvirtlocal" -p "22$(printf "%02d" "${debianVersions[$suite]}")" \
+    "root@nested.$domain"
+success
+
+
+#------------------------------------------------------------------------------
+#%% Test nested apache2 service
+#------------------------------------------------------------------------------
+
+title "Test apache2 service response (builder, nested)"
+info "builder" "$(curl -s "$domain")"
+info "nested" "$(curl -s "nested.$domain")"
 success
 
 

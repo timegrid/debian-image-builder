@@ -362,7 +362,8 @@ error() {
     if [ $exit -ge 0 ]; then exit $exit; fi
 }
 line() {
-    local char="${1:--}" colorkey="${2:-dim}"
+    local char="${1:-}" colorkey="${2:-dim}"
+    if [ -z "$char" ]; then [ "$nested" = "kvm" ] && char='.' || char='-'; fi
     echo -ne "${color[$colorkey]-}"
     printf '%*s\n' "${COLUMNS:-$(tput cols)}" '' | tr ' ' "$char"
     echo -ne "${color[reset]-}"

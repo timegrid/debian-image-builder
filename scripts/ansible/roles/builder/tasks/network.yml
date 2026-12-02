@@ -9,42 +9,4 @@
     state: present
     reload: true
 
-# hosts
-- name: add /etc/hosts entries
-  blockinfile:
-    path: /etc/hosts
-    block: |
-      # debian image builder: nested kvm
-      10.0.0.9			strech-nested-libvirt.test
-      10.0.0.10			buster-nested-libvirt.test
-      10.0.0.11			bullseye-nested-libvirt.test
-      10.0.0.12			bookworm-nested-libvirt.test
-      10.0.0.13			trixie-nested-libvirt.test
 
-# iptables
-- name: forward ssh ports (nat PREROUTING)
-  iptables:
-    table: nat
-    chain: PREROUTING
-    protocol: tcp
-    match: tcp
-    in_interface: enp1s0
-    destination_port: "22{{ '%02d' % item.value }}"
-    jump: DNAT
-    to_destination: "10.0.0.{{ item.value }}:22"
-    comment: "forward {{ item.key }} ssh"
-  loop: "{{ builder_debian_versions | dict2items }}"
-
-- name: allow ssh forwarding (FORWARD)
-  iptables:
-    action: insert
-    chain: FORWARD
-    protocol: tcp
-    match: tcp
-    in_interface: enp1s0
-    out_interface: virbr-dibnested
-    destination: "10.0.0.{{ item.value }}"
-    destination_port: 22
-    jump: ACCEPT
-    comment: "allow {{ item.key }} ssh"
-  loop: "{{ builder_debian_versions | dict2items }}"

@@ -8,3 +8,5 @@
       tags: ['setup', 'sshd']
     - role: builder
       tags: ['builder']
+    - role: nested
+      tags: ['nested']
