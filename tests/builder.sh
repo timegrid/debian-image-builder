@@ -11,12 +11,12 @@
 #%
 #% Properties:
 #%   pool           dib-builder
-#%   network        dib 192.168.100.0/24
-#%   ip             192.168.100.(200+<DEBIAN_VERSION>)
+#%   ip4net         192.168.100.(200+<DEBIAN_VERSION>)/24
+#%   ip6net         fd00:d1b::(200+<DEBIAN_VERSION>)/64
 #%   domain         <SUITE>-builder.test
 #%   cpus           4
 #%   memory         8192
-#%   imageSize      50G
+#%   imageSize      100G
 #%   imageLvSize    20%
 
 set -eu
@@ -41,7 +41,8 @@ suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
 domain="$suite-builder.test"
-ip="192.168.100.2$(printf "%02d" "${debianVersions[$suite]}")/24"
+ip4Net="192.168.100.2$(printf "%02d" "${debianVersions[$suite]}")/24"
+ip6Net="fd00:d1b::1$(printf "%02d" "${debianVersions[$suite]}")/64"
 
 
 #------------------------------------------------------------------------------
@@ -50,7 +51,8 @@ ip="192.168.100.2$(printf "%02d" "${debianVersions[$suite]}")/24"
 #------------------------------------------------------------------------------
 
 ansibleArgs=(
-    --suite         "$suite"
+    --suite     "$suite"
+    --ip6-net   "$ip6Net"
 )
 "$builderDir/build.sh" "${ansibleArgs[@]}" "$domain" "$ip"
 

@@ -2,24 +2,25 @@
 # For copyright and license terms, see LICENSE.txt (top level of repository)
 # Repository: https://github.com/timegrid/debian-image-builder
 #
-#% Usage: ./build.sh [OPTIONS] domain ip
+#% Usage: ./build.sh [OPTIONS] domain ip4-net
 #%
 #%   Builds a debian libvirt builder domain and provisions it with ansible.
 #%
 #%   Differences from the ansible build script:
 #%   - 8 cpus
 #%   - 8192 memory
-#%   - 50G disk size
-#%   - 40G VG space empty for VMs (kvm in kvm, 40G)
+#%   - 100G disk size
+#%   - 60G VG space empty for VMs (kvm in kvm)
 #%   - Ansible provisioned debian-image-builder within the VM
 #%
 #% Arguments:
 #%   domain:                      name of the domain (e.g. domain.test)
-#%   ip:                          ipv4 of the domain (with cidr, e.g. 192.168.100.10/24)
+#%   ip4-net:                     ipv4 of the domain (with cidr, e.g. 192.168.100.10/24)
 #%
 #% Options:
 #%   -s, --suite=SUITE            codename of debian version
 #%       --tags=TAGS              ansible tags (default: setup)
+#%       --ip6-net=IPNET          ipv6 of the domain (with cidr, e.g. fd00:d1b::10/64)
 #%       --image-size=SIZE        size of the disk (default: '50G')
 #%       --image-lv-size=LVSIZE   size of the root lv in percent (default: 10)
 #%       --cpus=INT               number of cpus (default: 4)
@@ -34,7 +35,7 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --short "s:t:" \
-       --long  "suite:,tags:,image-size:,image-lv-size:,libvirt-data-dir:,pool-name:" \
+       --long  "suite:,tags:,ip6-net:,image-size:,image-lv-size:,libvirt-data-dir:,pool-name:" \
        --root \
        -- "$@"
 aptcacherngDir="$aptcacherngDir"
@@ -47,7 +48,8 @@ debianDefault="$debianDefault"
 # Options
 suite="$debianDefault"
 tags="setup,builder"
-imageSize=50G
+ip6Net=
+imageSize=100G
 imageLvSize=20
 cpus=8
 memory=8192
@@ -57,6 +59,7 @@ while true; do
     case "$1" in
        -s | --suite)       suite="$2"          ; shift 2 ;;
        -t | --tags)        tags="$2"           ; shift 2 ;;
+       --ip6-net)          ip6Net="$2"         ; shift 2 ;;
        --image-size)       imageSize="$2"      ; shift 2 ;;
        --image-lv-size)    imageLvSize="$2"    ; shift 2 ;;
        --cpus)             cpus="$2"           ; shift 2 ;;
@@ -71,7 +74,7 @@ done
 
 # Arguments
 domain="${1:-}"; shift || usage "missing argument: domain" 1
-ip="${1:-}"; shift || usage "missing argument: ip" 1
+ip4Net="${1:-}"; shift || usage "missing argument: ip" 1
 
 # Configuration
 network="dib"
@@ -93,17 +96,23 @@ export ANSIBLE_CONFIG="$ansibleDir/ansible.cfg"
 if ! virsh dominfo "$domain" &> /dev/null; then
     buildArgs=(
         --network-name     "$network"
-        --network-ip4-net  "$ip"
+        --network-ip4-net  "$ip4Net"
         --pool-name        "$poolName"
         --domain-name      "$domain"
         --domain-cpus      "$cpus"
         --domain-memory    "$memory"
         --domain-sshd-keys "$sshdKeys"
         --domain-interface "$interface"
-        --domain-ip4       "$ip"
+        --domain-ip4       "$ip4Net"
         --image-size       "$imageSize"
         --image-lv-size    "$imageLvSize"
     )
+    if [ $ip6Net ]; then
+        buildArgs+=(
+            --network-ip6-net  "$ip6Net"
+            --domain-ip6       "$ip6Net"
+        )
+    fi
     "$libvirtDir/build.sh" "${buildArgs[@]}" "$suite"
 fi
 
@@ -143,7 +152,7 @@ success
 
 title "Wait for ssh connectivity"
 echo -n "  ..."
-sshOptions="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 ${ip%/*}"
+sshOptions="-o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=5 ${ip4Net%/*}"
 while ! ssh -q $sshOptions 'exit 0'; do
     echo -n "."
     sleep 1
