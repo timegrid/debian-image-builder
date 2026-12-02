@@ -11,8 +11,8 @@
 #%
 #% Properties:
 #%   pool           dib-ansible
-#%   network        dib 192.168.100.0/24
-#%   ip             192.168.100.(100+<DEBIAN_VERSION>)
+#%   ip4net         192.168.100.(100+<DEBIAN_VERSION>)/24
+#%   ip6net         fd00:d1b::(100+<DEBIAN_VERSION>)/64
 #%   domain         <SUITE>-ansible.test
 #%   cpus           2
 #%   memory         4096
@@ -41,7 +41,8 @@ suite="${1:-}"; shift || usage "missing argument: suite" 1
 
 # Configuration
 domain="$suite-ansible.test"
-ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
+ip4Net="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
+ip6Net="fd00:d1b::1$(printf "%02d" "${debianVersions[$suite]}")/64"
 
 
 #------------------------------------------------------------------------------
@@ -49,7 +50,11 @@ ip="192.168.100.1$(printf "%02d" "${debianVersions[$suite]}")/24"
 #%% @scripts/ansible/build.sh
 #------------------------------------------------------------------------------
 
-"$ansibleDir/build.sh" --suite "$suite" "$domain" "$ip"
+ansibleArgs=(
+    --suite     "$suite"
+    --ip6-net   "$ip6Net"
+)
+"$ansibleDir/build.sh" "${ansibleArgs[@]}" "$domain" "$ip4Net"
 
 
 #------------------------------------------------------------------------------
