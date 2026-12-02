@@ -11,6 +11,7 @@
 #%
 #% Options:
 #%   --dhcp     use dhcp instead of static ip
+#%   --keep     keep the domain running
 #%
 #% Properties:
 #%                  HOST                          GUEST
@@ -29,16 +30,18 @@ set -eu
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
        --root \
-       --long "dhcp" \
+       --long "dhcp:,keep:" \
        -- "$@"
 libvirtDir="$libvirtDir"
 nested="$nested"
 
 # Options
 dhcp=false
+keep=false
 while true; do
     case "$1" in
        --dhcp) dhcp=true ; shift ;;
+       --keep) keep=true ; shift ;;
 
        --) shift; break ;;
        *)  usage "ERROR: unknown flag '$1'." 1 ;;
@@ -143,6 +146,7 @@ if $dhcp; then
     ip="$(virsh net-dhcp-leases "$network" | grep -oP "(\d{1,3}\.){3}\d{1,3}(?=.*$domain)")"
 fi
 ssh -i $libvirtDir/ssh/libvirtlocal "root@${ip%/*}"
+[ $keep ] && exit
 
 
 #------------------------------------------------------------------------------
