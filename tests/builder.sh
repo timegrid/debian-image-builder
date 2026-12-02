@@ -54,7 +54,7 @@ ansibleArgs=(
     --suite     "$suite"
     --ip6-net   "$ip6Net"
 )
-"$builderDir/build.sh" "${ansibleArgs[@]}" "$domain" "$ip"
+"$builderDir/build.sh" "${ansibleArgs[@]}" "$domain" "$ip4Net"
 
 
 #------------------------------------------------------------------------------
