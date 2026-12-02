@@ -199,6 +199,8 @@ It includes tasks for
 
   - packages (install `debian-image-builder`_ requirements)
   - application (clone `debian_image-builder`_ repo)
+  - network (map ssh ports)
+  - service (nested apache on builder apache with reverse proxy)
 
 
 **Security:**
@@ -446,17 +448,25 @@ Add the hosts to ``/etc/hosts``, e.g. for the test scripts
 ::
 
     # debian image builder
+    192.168.100.9		strech-libvirt.test
+    192.168.100.109		strech-ansible.test
+    192.168.100.209		strech-builder.test nested.strech-builder.test
+
+    192.168.100.10		buster-libvirt.test
+    192.168.100.110		buster-ansible.test
+    192.168.100.210		buster-builder.test nested.buster-builder.test
+
     192.168.100.11		bullseye-libvirt.test
     192.168.100.111		bullseye-ansible.test
-    192.168.100.211		bullseye-builder.test
+    192.168.100.211		bullseye-builder.test nested.bullseye-builder.test
 
     192.168.100.12		bookworm-libvirt.test
     192.168.100.112		bookworm-ansible.test
-    192.168.100.212		bookworm-builder.test
+    192.168.100.212		bookworm-builder.test nested.bookworm-builder.test
 
     192.168.100.13		trixie-libvirt.test
     192.168.100.113		trixie-ansible.test
-    192.168.100.213		trixie-builder.test
+    192.168.100.213		trixie-builder.test nested.trixie-builder.test
 
 Add the ssh key (no passphrase) to your ssh agent
 ::

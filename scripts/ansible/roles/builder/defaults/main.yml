@@ -16,3 +16,12 @@ builder_apt_install:
 builder_repo: https://github.com/timegrid/debian-image-builder.git
 builder_dest: /opt/debian-image-builder
 builder_version: main
+builder_debian_versions:
+  strech: 9
+  buster: 10
+  bullseye: 11
+  bookworm: 12
+  trixie: 13
+builder_debian_version: "{{ ansible_facts['distribution_version'] | split('.') | first }}"
+builder_nested_port: "{{ '22%02d' % builder_debian_version | int }}"
+
