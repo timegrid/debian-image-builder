@@ -14,10 +14,11 @@
 #%   --keep     keep the domain running
 #%
 #% Properties:
-#%                  HOST                          GUEST
-#%   network        dib 192.168.100.0/24          dibnested 10.0.0.0/24
-#%   ip             192.168.100.<DEBIAN_VERSION>  10.0.0.<DEBIAN_VERSION>
-#%   domain         <SUITE>-libvirt.test          <SUITE>-nested-libvirt.test
+#%                  HOST                            GUEST
+#%   network        dib                             dibnested
+#%   ip4            192.168.100.<DEBIAN_VERSION>/24 10.0.0.<DEBIAN_VERSION>/24
+#%   ip6            fd00:d1b::<DEBIAN_VERSION>/64   fd01:d1b::.<DEBIAN_VERSION>/64
+#%   domain         <SUITE>-libvirt.test            <SUITE>-nested-libvirt.test
 #%   pool           dib-libvirt
 #%   cpus           2
 #%   memory         4096
@@ -56,12 +57,14 @@ if [ "$nested" = "kvm" ]; then
     network="dibnested"
     sshdKeys="$libvirtDir/ssh"
     domain="$suite-nested-libvirt.test"
-    ip="10.0.0.${debianVersions[$suite]}/24"
+    ip4Net="10.0.0.${debianVersions[$suite]}/24"
+    ip6Net="fd01:d1b::${debianVersions[$suite]}/64"
 else
     network="dib"
     sshdKeys="$libvirtDir/ssh"
     domain="$suite-libvirt.test"
-    ip="192.168.100.${debianVersions[$suite]}/24"
+    ip4Net="192.168.100.${debianVersions[$suite]}/24"
+    ip6Net="fd00:d1b::${debianVersions[$suite]}/64"
 fi
 
 # Interface
@@ -77,12 +80,18 @@ if $dhcp; then interface="dhcp"; fi
 if ! virsh dominfo "$domain" &> /dev/null; then
     buildArgs=(
         --network-name     "$network"
-        --network-ip4-net  "$ip"
+        --network-ip4-net  "$ip4Net"
+        --network-ip6-net  "$ip6Net"
         --domain-name      "$domain"
         --domain-sshd-keys "$sshdKeys"
         --domain-interface "$interface"
     )
-    if ! $dhcp; then buildArgs+=( --domain-ip4 "$ip"); fi
+    if ! $dhcp; then
+        buildArgs+=(
+            --domain-ip4 "$ip4Net"
+            --domain-ip6 "$ip6Net"
+        );
+    fi
     "$libvirtDir/build.sh" "${buildArgs[@]}" "$suite"
 fi
 
@@ -145,7 +154,7 @@ title "Connect to the libvirt domain via ssh"
 if $dhcp; then
     ip="$(virsh net-dhcp-leases "$network" | grep -oP "(\d{1,3}\.){3}\d{1,3}(?=.*$domain)")"
 fi
-ssh -i $libvirtDir/ssh/libvirtlocal "root@${ip%/*}"
+ssh -i $libvirtDir/ssh/libvirtlocal "root@${ip4Net%/*}"
 [ $keep ] && exit
 
 
