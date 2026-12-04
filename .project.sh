@@ -103,6 +103,11 @@
 #%   nested                  on kvm VMs "kvm", empty if not virtualized
 #%
 #% Application Functions:
+#%   getMaxTimestamp()       limit timestamp for old suites to LTS EOL date
+#%                             $1: suite
+#%                             $1: timestamp
+#%   isEol()                 true, if suite is EOL
+#%                             $1: suite
 #%   shasum_file()           calculate shasum of a file (e.g. keyfile, rootfs.tar)
 #%                             $1: path to file
 #%                             $2: algorithm to use (default: 256)
@@ -184,6 +189,27 @@ getLatestDebian() {
 }
 debianDefault="$(getLatestDebian)"
 nested="$(systemd-detect-virt 2> /dev/null || true)"
+
+# get LTS EOL date for old suites (start of month after end of Debian LTS)
+getMaxTimestamp() {
+    local suite="$1" ts="${2:-"$debianTimestamp"}"
+    case "$suite" in
+        woody)    ts="2006-07-01T00:00:00Z" ;;
+        etch)     ts="2010-03-01T00:00:00Z" ;;
+        lenny)    ts="2012-03-01T00:00:00Z" ;;
+        squeeze)  ts="2016-03-01T00:00:00Z" ;;
+        wheezy)   ts="2018-06-01T00:00:00Z" ;;
+        jessie)   ts="2020-07-01T00:00:00Z" ;;
+        stretch)  ts="2022-08-01T00:00:00Z" ;;
+        buster)   ts="2024-07-01T00:00:00Z" ;;
+        bullseye) ts="2026-09-01T00:00:00Z" ;;
+    esac
+    echo "$ts"
+}
+isEol() {
+    local suite="$1" now="$(date +"%Y-%m-%dT%H:%M:%SZ")"
+    [ "$now" != "$(getMaxTimestamp "$suite" "$now")" ] && echo "true" || echo "false"
+}
 
 # Calculate shasum of stdin input
 shasum_stdin() {

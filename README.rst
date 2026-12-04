@@ -771,9 +771,13 @@ To update this repo (e.g. after new suite 'trixie' was released):
     declare -A debianVersions=(
         # [...]
         [trixie]=13
-    )
 
-3. Update ``debootstrap``
+    # check if new EOL date is needed
+    getMaxTimestamp() {
+        # [...]
+        bullseye) ts="2026-09-01R00:00:00Z" ;;
+
+4. Update ``debootstrap``
 
    1. Update keyring and pin files (``.dsc``, ``.sha512``, ``.gpg``)
 
@@ -889,7 +893,7 @@ To update this repo (e.g. after new suite 'trixie' was released):
 
    4. Commit the changes
 
-4. Update ``debuerrotype``
+5. Update ``debuerrotype``
 
    1. Update ``debuerreotype`` upstream
 
@@ -921,7 +925,7 @@ To update this repo (e.g. after new suite 'trixie' was released):
 
    4. Commit the changes
 
-5. Run all test scripts for old an new suite, fix and commit the changes::
+6. Run all test scripts for old an new suite, fix and commit the changes::
 
    # docker
    ./tests/docker.sh bookworm
@@ -939,7 +943,7 @@ To update this repo (e.g. after new suite 'trixie' was released):
    ./tests/builder.sh bookworm
    ./tests/builder.sh trixie
 
-6. Update examples in ``README.rst`` and commit the changes
+7. Update examples in ``README.rst`` and commit the changes
 
 
 License

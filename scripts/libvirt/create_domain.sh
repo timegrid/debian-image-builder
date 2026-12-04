@@ -207,6 +207,7 @@ else
          "root access: password, ssh" \
          "network configuration" \
          "setting machine-id" \
+         "set apt sources.list for eol suites" \
          "update apt" \
          "update sshd keys" \
          "update bootloader after lvm id has changed"
@@ -233,6 +234,17 @@ else
         --touch "/etc/machine-id"
         --truncate "/etc/machine-id"
     )
+    # change sources.list for eol suites
+    suite="${osVariant#debian}"
+    if [ $(isEol "$suite") = "true" ]; then
+        info "eol" "true"
+        repoUrl="http://archive.debian.org/debian/"
+        aptContent="deb $repoUrl $suite main contrib non-free"
+        aptContent+="\ndeb $repoUrl $suite-updates main contrib non-free"
+        prepareArgs+=( --write "/etc/apt/sources.list:$aptContent" )
+    else
+        info "eol" "false"
+    fi
     # update sshd keys
     if [ "$sshdKeys" ]; then
         for key in "$sshdKeys"/ssh_host_*; do

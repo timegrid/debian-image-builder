@@ -200,6 +200,9 @@ done
 # Arguments
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
+# EOL
+debianTimestamp="$(getMaxTimestamp "$suite" "$debianTimestamp")"
+
 # Defaults
 domainName="${domainName:-"$suite"}"
 imageName="${imageName:-"$domainName"}"

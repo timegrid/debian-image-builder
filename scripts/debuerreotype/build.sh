@@ -11,8 +11,7 @@
 #%
 #% Options:
 #%   -a, --arch=ARCH       architecture to install (default: 'amd64')
-#%   -t, --timestamp=TS    timestamp of the debian snapshot
-#%                           (default: 2023-04-26T00:00:00Z)
+#%   -t, --timestamp=TS    timestamp of the debian snapshot (default: see `.project.sh`)
 #%       --include=CSV     packages to include in the rootfs
 #%       --exclude=CSV     packages to exclude in the rootfs
 #%
@@ -67,6 +66,9 @@ done
 # Arguments
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 
+# EOL
+debianTimestamp="$(getMaxTimestamp "$suite" "$debianTimestamp")"
+
 # Packages
 libvirtInclude=(
     # --- debian:important
@@ -109,7 +111,7 @@ libvirtInclude=(
     # --- ansible
     openssh-server
     python3
-    python-is-python3
+    # python-is-python3 # >=bullseye
     dbus
     # ssh-askpass
 
@@ -118,6 +120,9 @@ libvirtInclude=(
     python3-apt
     python3-setuptools
 )
+# >= bullseye
+[ "${debianVersions[$suite]}" -gt 10 ] && libvirtInclude+=( python-is-python3 )
+
 libvirtInclude+=(${include//,/ })
 libvirtExclude=()
 libvirtExclude+=(${exclude//,/ })
@@ -181,9 +186,13 @@ if $docker; then
         # Build
         info "include" "${dockerInclude[@]-}"
         info "exclude" "${dockerExclude[@]-}"
-        buildArgs=(
-            --arch="$debianArch"
-        )
+        buildArgs=( --arch="$debianArch" )
+        if [ "$(isEol "$suite")" = "true" ]; then
+            buildArgs+=( --eol )
+            info "eol" "true"
+        else
+            info "eol" "false"
+        fi
         [ "${dockerInclude[*]}" ] && buildArgs+=("--include=$(join_by , "${dockerInclude[@]}")")
         [ "${dockerExclude[*]}" ] && buildArgs+=("--exclude=$(join_by , "${dockerExclude[@]}")")
         cd "$buildDir"
@@ -228,6 +237,12 @@ if $libvirt; then
         info "include" "${libvirtInclude[@]-}"
         info "exclude" "${libvirtExclude[@]-}"
         buildArgs=()
+        if [ "$(isEol "$suite")" = "true" ]; then
+            buildArgs+=( --eol )
+            info "eol" "true"
+        else
+            info "eol" "false"
+        fi
         [ "${libvirtInclude[*]}" ] && buildArgs+=("--include=$(join_by , "${libvirtInclude[@]}")")
         [ "${libvirtExclude[*]}" ] && buildArgs+=("--exclude=$(join_by , "${libvirtExclude[@]}")")
         cd "$buildDir"

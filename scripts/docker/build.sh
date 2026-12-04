@@ -30,6 +30,7 @@ source "$scriptDir/.project.sh" \
        --root \
        -- "$@"
 debuerreotypeDir="$debuerreotypeDir"
+debuerreotypeDataDir="$debuerreotypeDataDir"
 debianArch="$debianArch"
 debianTimestamp="$debianTimestamp"
 
@@ -52,9 +53,12 @@ done
 suite="${1:-}"; shift || usage "missing argument: suite" 1
 image="${1:-}"; shift || usage "missing argument: image" 1
 
+# EOL
+debianTimestamp="$(getMaxTimestamp "$suite" "$debianTimestamp")"
+
 # Paths
 serial="$(date --date "$debianTimestamp" +%Y%m%d)"
-rootfs="$debuerreotypeDir/builds/docker/$serial/$debianArch/$suite/slim/rootfs.tar.xz"
+rootfs="$debuerreotypeDataDir/builds/docker/$serial/$debianArch/$suite/slim/rootfs.tar.xz"
 
 
 #------------------------------------------------------------------------------
