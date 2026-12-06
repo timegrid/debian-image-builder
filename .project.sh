@@ -77,6 +77,7 @@
 #%   builderDir              absolute path to the scripts for builder vm
 #%
 #%   dataDir                 absolute path to the data dir (default: ./data)
+#%                             envvar: DATA_DIR
 #%   debootstrapDataDir      absolute path to the data of debootstrap
 #%                             envvar: DEBOOTSTRAP_DATA_DIR
 #%   debuerreotypeDataDir    absolute path to the data of debuerreotype
