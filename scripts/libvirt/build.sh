@@ -10,6 +10,7 @@
 #%   suite:                        debian codename (e.g. 'bookworm')
 #%
 #% Options:
+#%   -t, --timestamp=TS            timestamp of the debian snapshot (default: see `.project.sh`)
 #%   -h, --help                    display this help
 #%       --colorless               omit colors
 #%
@@ -64,6 +65,7 @@ set -eu
 
 # Project
 long=(
+    timestamp:
     domain-name:
     domain-cpus:
     domain-memory:
@@ -98,7 +100,7 @@ long=(
 )
 scriptDir="$(dirname "$(readlink -vf "$0")")"
 source "$scriptDir/.project.sh" \
-       --short "d:n:p:i:V:" \
+       --short "t:d:n:p:i:V:" \
        --long  "$(printf '%s,' "${long[@]}" | sed 's/,$//')" \
        --root \
        -- "$@"
@@ -150,6 +152,9 @@ imageDir="$libvirtDataDir/image"
 volumeName=
 while true; do
     case "$1" in
+       # debuerreotype
+       -t | --timestamp)          debianTimestamp="$2"  ; shift 2 ;;
+
        # domain
        -d | --domain-name)        domainName="$2"       ; shift 2 ;;
             --domain-cpus)        domainCpus="$2"       ; shift 2 ;;
