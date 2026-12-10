@@ -305,9 +305,9 @@ domainArgs=(
     --interface  "$domainInterface"
 )
 [ "$domainIp4" ] && domainArgs+=( --ip4 "$domainIp4")
-[ "$domainIp4Gateway" ] && domainArgs+=( --ip4Gateway "$domainIp4Gateway")
+[ "$domainIp4Gateway" ] && domainArgs+=( --ip4-gateway "$domainIp4Gateway")
 [ "$domainIp6" ] && domainArgs+=( --ip6 "$domainIp6")
-[ "$domainIp6Gateway" ] && domainArgs+=( --ip6Gateway "$domainIp6Gateway")
+[ "$domainIp6Gateway" ] && domainArgs+=( --ip6-gateway "$domainIp6Gateway")
 [ "$domainSshdKeys" ] && domainArgs+=( --sshd-keys "$domainSshdKeys" )
 "$libvirtDir/create_domain.sh" "${domainArgs[@]}" \
     "$domainName" "$networkName" "$poolName" "$volumeName"
