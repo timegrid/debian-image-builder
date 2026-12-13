@@ -240,8 +240,8 @@ else
     if [ $(isEol "$suite") = "true" ]; then
         info "eol" "true"
         repoUrl="http://archive.debian.org/debian/"
-        aptContent="deb $repoUrl $suite main contrib non-free"
-        aptContent+="\ndeb $repoUrl $suite-updates main contrib non-free"
+        aptContent="deb $repoUrl $suite main contrib non-free
+deb $repoUrl $suite-updates main contrib non-free"
         prepareArgs+=( --write "/etc/apt/sources.list:$aptContent" )
     else
         info "eol" "false"
