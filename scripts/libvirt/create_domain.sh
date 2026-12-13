@@ -200,6 +200,7 @@ else
             ;;
         *)  usage "ERROR: unknown interface template '$interface'." 1 ;;
     esac
+    interfaceContent+="\n"
     printf -v interfaceContent "$interfaceContent"
     info "sysprep" \
          "default operations: https://www.libguestfs.org/virt-sysprep.1.html#operations" \
