@@ -239,9 +239,20 @@ else
     suite="${osVariant#debian}"
     if [ $(isEol "$suite") = "true" ]; then
         info "eol" "true"
-        repoUrl="http://archive.debian.org/debian/"
-        aptContent="deb $repoUrl $suite main contrib non-free
-deb $repoUrl $suite-updates main contrib non-free"
+        repoUrl="http://archive.debian.org/debian"
+        case "$suite" in
+            jessie|wheezy) aptContent="\
+deb $repoUrl/ $suite main contrib non-free
+deb $repoUrl-security $suite/updates main contrib non-free" ;;
+            buster|strech) aptContent="\
+deb $repoUrl/ $suite main contrib non-free
+deb $repoUrl/ $suite-proposed-updates main contrib non-free
+deb $repoUrl-security $suite/updates main contrib non-free" ;;
+            bullseye) aptContent="\
+deb $repoUrl $suite main contrib non-free
+deb $repoUrl $suite-updates main contrib non-free" ;;
+            *) aptContent="deb $repoUrl $suite main contrib non-free"
+        esac
         prepareArgs+=( --write "/etc/apt/sources.list:$aptContent" )
     else
         info "eol" "false"
