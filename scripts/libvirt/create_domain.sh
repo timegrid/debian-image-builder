@@ -243,15 +243,20 @@ else
         case "$suite" in
             jessie|wheezy) aptContent="\
 deb $repoUrl/ $suite main contrib non-free
-deb $repoUrl-security $suite/updates main contrib non-free" ;;
+deb $repoUrl-security $suite/updates main contrib non-free
+" ;;
             buster|stretch) aptContent="\
 deb $repoUrl/ $suite main contrib non-free
 deb $repoUrl/ $suite-proposed-updates main contrib non-free
-deb $repoUrl-security $suite/updates main contrib non-free" ;;
+deb $repoUrl-security $suite/updates main contrib non-free
+" ;;
             bullseye) aptContent="\
 deb $repoUrl $suite main contrib non-free
-deb $repoUrl $suite-updates main contrib non-free" ;;
-            *) aptContent="deb $repoUrl $suite main contrib non-free"
+deb $repoUrl $suite-updates main contrib non-free
+" ;;
+            *) aptContent="\
+deb $repoUrl $suite main contrib non-free
+"
         esac
         prepareArgs+=( --write "/etc/apt/sources.list:$aptContent" )
     else
