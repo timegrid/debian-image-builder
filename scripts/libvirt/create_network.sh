@@ -146,7 +146,7 @@ success
 
 title "Start libvirt network"
 info "name" "$name"
-netInfo="$(virsh net-info "$name" 2> /dev/null)"
+netInfo="$(LC_ALL=C virsh net-info "$name" 2> /dev/null)"
 if grep -q "^Active:.*yes" <<< "$netInfo"; then
     info "network already started"
 else
