@@ -91,7 +91,7 @@ success
 title "Start libvirt pool"
 info "name" "$name"
 info "path" "$poolPath"
-poolInfo="$(virsh pool-info "$name" 2> /dev/null)"
+poolInfo="$(LC_ALL=C virsh pool-info "$name" 2> /dev/null)"
 if grep -q "^State:.*running" <<< "$poolInfo"; then
     info "already started, skipping start"
 else
