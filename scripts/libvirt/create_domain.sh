@@ -244,7 +244,7 @@ else
             jessie|wheezy) aptContent="\
 deb $repoUrl/ $suite main contrib non-free
 deb $repoUrl-security $suite/updates main contrib non-free" ;;
-            buster|strech) aptContent="\
+            buster|stretch) aptContent="\
 deb $repoUrl/ $suite main contrib non-free
 deb $repoUrl/ $suite-proposed-updates main contrib non-free
 deb $repoUrl-security $suite/updates main contrib non-free" ;;
