@@ -61,7 +61,6 @@ if [ -f $volume ]; then
     info "volume already exists, skipping copy"
 else
     cp "$image" "$volume"
-    chown "libvirt-qemu:libvirt-qemu" "$volume"
 fi
 success
 
